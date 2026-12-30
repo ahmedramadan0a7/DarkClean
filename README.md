@@ -109,7 +109,7 @@ The Updates page shows the release history and checks `version.json` for a newer
 ```json
 {
   "version": "1.0.1",
-  "download_url": "https://github.com/<user>/<repo>/releases/download/v1.0.1/DarkClean-1.0.1-win-x64.zip",
+  "download_url": "https://github.com/ahmedramadan0a7/DarkClean/releases/download/v1.0.1/DarkClean-1.0.1-win-x64.zip",
   "notes": ["first change", "second change"]
 }
 ```
@@ -125,4 +125,8 @@ The Updates page shows the release history and checks `version.json` for a newer
 
 ## License
 
-No license file yet. Until one is added, all rights are reserved.
+DarkClean is proprietary software. Copyright (c) 2026 A7 Studio. All rights reserved.
+
+You may download and run the published builds for personal use. Copying, modifying, redistributing or reselling the software, in whole or in part, needs written permission from A7 Studio. See [LICENSE](LICENSE) for the full terms.
+
+<p align="center"><sub>DarkClean is a product of A7 Studio.</sub></p>

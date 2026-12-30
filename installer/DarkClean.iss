@@ -3,11 +3,12 @@
 ; The script publishes the exe first, then compiles this file.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #define MyAppName "DarkClean"
-#define MyAppPublisher "Ahmed Ramadan"
+#define MyAppPublisher "A7 Studio"
+#define MyAppUrl "https://github.com/ahmedramadan0a7/DarkClean"
 #define MyAppExeName "DarkClean.exe"
 
 [Setup]
@@ -16,6 +17,9 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppUrl}
+AppSupportURL={#MyAppUrl}
+AppUpdatesURL={#MyAppUrl}
 AppCopyright=Copyright (C) 2026 {#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}

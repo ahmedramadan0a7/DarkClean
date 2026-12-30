@@ -20,7 +20,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         ["WORKSPACE"] = "مساحة العمل",
         ["BETA 1.3"] = "نسخة تجريبية", ["Windows monitor ready"] = "مراقبة Windows جاهزة",
         ["Personalize DarkClean"] = "تخصيص DarkClean", ["Choose how the application looks, the language used by its interface, and whether it starts with Windows."] = "اختر مظهر البرنامج ولغة الواجهة، وحدد ما إذا كان سيعمل عند تسجيل الدخول إلى Windows.",
-        ["About DarkClean and where to follow it."] = "نبذة عن DarkClean وفين تتابعه.", ["Windows cleanup, performance and privacy tools, made by Ahmed Ramadan."] = "أدوات تنظيف وتحسين وخصوصية لـ Windows، من تطوير أحمد رمضان.", ["Follow me"] = "تابعني", ["Facebook"] = "فيسبوك", ["Instagram"] = "إنستجرام", ["TikTok"] = "تيك توك", ["YouTube"] = "يوتيوب", ["Discord"] = "ديسكورد", ["Discord server"] = "سيرفر ديسكورد",
+        ["About DarkClean and where to follow it."] = "نبذة عن DarkClean و A7 Studio وفين تتابعهم.", ["Windows cleanup, performance and privacy tools by A7 Studio."] = "أدوات تنظيف وتحسين وخصوصية لـ Windows، من تطوير A7 Studio.", ["Follow me"] = "تابعني", ["Facebook"] = "فيسبوك", ["Instagram"] = "إنستجرام", ["TikTok"] = "تيك توك", ["YouTube"] = "يوتيوب", ["Discord"] = "ديسكورد", ["Discord server"] = "سيرفر ديسكورد",
         ["My accounts on social media."] = "حساباتي على السوشيال ميديا.",
         ["Appearance"] = "المظهر", ["Theme"] = "سمة البرنامج", ["Dark"] = "داكن", ["Light"] = "فاتح", ["Same as Windows"] = "زي الويندوز", ["Language"] = "اللغة",
         ["English"] = "الإنجليزية", ["العربية"] = "العربية", ["Startup"] = "بدء التشغيل", ["Start DarkClean when I sign in to Windows"] = "تشغيل DarkClean عند تسجيل الدخول إلى Windows",

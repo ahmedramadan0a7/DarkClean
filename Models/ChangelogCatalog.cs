@@ -12,6 +12,13 @@ public static class ChangelogCatalog
         {
             new()
             {
+                Version = "1.0.1",
+                Title = arabic ? "هوية A7 Studio" : "A7 Studio branding",
+                Date = arabic ? "ديسمبر 2026" : "December 2026",
+                Highlights = arabic ? Arabic101 : English101
+            },
+            new()
+            {
                 Version = "1.0.0",
                 Title = arabic ? "الإصدار الأول" : "First release",
                 Date = arabic ? "ديسمبر 2026" : "December 2026",
@@ -36,6 +43,20 @@ public static class ChangelogCatalog
     private static bool SameVersion(string left, string? right) =>
         !string.IsNullOrWhiteSpace(right) &&
         string.Equals(left.Trim().TrimStart('v', 'V'), right!.Trim().TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase);
+
+    private static readonly string[] English101 =
+    {
+        "Published by A7 Studio.",
+        "Copyright notice and a proprietary license added.",
+        "The installer and the exe now show A7 Studio as the publisher."
+    };
+
+    private static readonly string[] Arabic101 =
+    {
+        "البرنامج بقى باسم A7 Studio.",
+        "إشعار حقوق النشر وترخيص خاص.",
+        "الـ installer والـ exe بيعرضوا A7 Studio كالناشر."
+    };
 
     private static readonly string[] Arabic100 =
     {

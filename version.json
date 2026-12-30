@@ -1,10 +1,9 @@
 {
-  "version": "1.0.0",
-  "download_url": "https://github.com/USERNAME/DarkClean/releases/latest",
+  "version": "1.0.1",
+  "download_url": "https://github.com/ahmedramadan0a7/DarkClean/releases/download/v1.0.1/DarkClean-1.0.1-win-x64.zip",
   "notes": [
-    "تنظيف آمن للملفات المؤقتة والكاش ومخلفات Windows.",
-    "تحسين الذاكرة مع اختيار البرامج اللي تتحرر.",
-    "مؤشرات المعالج والذاكرة وكارت الشاشة جنب الساعة.",
-    "واجهة عربي وإنجليزي بتتبع وضع Windows."
+    "البرنامج بقى باسم A7 Studio.",
+    "إشعار حقوق النشر وترخيص خاص.",
+    "نفس الأدوات والتحسينات."
   ]
 }
