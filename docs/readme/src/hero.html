@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1200px;height:440px;background:#08090B;font-family:"Segoe UI",sans-serif;color:#fff;overflow:hidden;position:relative}
+.glow{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,168,.15),rgba(46,230,168,0) 62%);left:560px;top:-300px}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:40px 40px}
+.left{position:absolute;left:64px;top:52px;width:600px}
+.tile{width:84px;height:84px;border-radius:21px;background:#0E1216;border:1px solid #1E3A31;display:flex;align-items:center;justify-content:center}
+.tile img{width:66px;height:66px}
+h1{font-size:56px;font-weight:700;letter-spacing:-.02em;margin-top:18px;line-height:1}
+p.sub{font-size:18px;color:#A9AAB6;margin-top:12px;line-height:1.4}
+.pills{display:flex;gap:10px;margin-top:22px}
+.pill{border:1px solid #26282F;background:#121317;color:#C9CAD3;font-size:12.5px;padding:7px 13px;border-radius:999px}
+.pill.on{border-color:#1E5A47;background:#0F2A22;color:#2EE6A8}
+.win{position:absolute;right:56px;top:104px;width:478px;height:238px;background:#0B0C0F;border:1px solid #1E5A47;border-radius:16px;box-shadow:0 0 70px rgba(46,230,168,.16);overflow:hidden}
+.wtop{height:36px;border-bottom:1px solid #1A1C22;display:flex;align-items:center;gap:7px;padding:0 14px}
+.wtop i{width:8px;height:8px;border-radius:50%;background:#2A2D35;display:block}
+.wtop span{margin-left:8px;font-size:11px;color:#75767F;letter-spacing:.14em}
+.row{display:flex;gap:12px;padding:16px}
+.cell{flex:1;background:#121317;border:1px solid #1E1F25;border-radius:12px;padding:18px 10px 14px;text-align:center}
+.ring{width:66px;height:66px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.ring span{width:52px;height:52px;border-radius:50%;background:#121317;display:flex;align-items:center;justify-content:center}
+.k{font-size:9.5px;color:#75767F;letter-spacing:.14em;margin-bottom:9px}
+.nm{font-size:12px;color:#C9CAD3;margin-top:10px;letter-spacing:.16em;font-weight:600}
+.bar{height:1px;background:#1A1C22;margin:0 16px}
+.net{display:flex;gap:18px;padding:12px 18px;font-size:10.5px;color:#A9AAB6}
+.net b{color:#2EE6A8;font-weight:600}
+</style></head><body>
+<div class="glow"></div><div class="grid"></div>
+<div class="left">
+  <div class="tile"><img src="icon.png"></div>
+  <h1>DarkClean</h1>
+  <p class="sub">Windows cleanup, performance and privacy.<br>One window, nothing in the cloud.</p>
+  <div class="pills"><div class="pill on">Windows 10 / 11</div><div class="pill">No account</div><div class="pill">No ads</div><div class="pill">Arabic + English</div></div>
+</div>
+<div class="win">
+  <div class="wtop"><i></i><i></i><i></i><span>DARKCLEAN</span></div>
+  <div class="row">
+    <div class="cell"><div class="ring" style="background:conic-gradient(#2EE6A8 0 32%,#1A1C22 32% 100%)"><span>32%</span></div><div class="nm">CPU</div></div>
+    <div class="cell"><div class="ring" style="background:conic-gradient(#2EE6A8 0 66%,#1A1C22 66% 100%)"><span>66%</span></div><div class="nm">RAM</div></div>
+    <div class="cell"><div class="ring" style="background:conic-gradient(#2EE6A8 0 8%,#1A1C22 8% 100%)"><span>8%</span></div><div class="nm">GPU</div></div>
+  </div>
+  <div class="bar"></div>
+  <div class="net"><div>NETWORK <b>633 B/s</b> down</div><div><b>296 B/s</b> up</div><div>CLEANABLE <b>50.06 MB</b></div></div>
+</div>
+</body></html>

@@ -1,0 +1,165 @@
+<?xml version='1.0' encoding='utf-8'?>
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="DarkClean.Views.NetworkView" xmlns:loc="clr-namespace:DarkClean.Helpers">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,10,0,18">
+            <Grid Margin="0,0,0,15">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{loc:Translate Key=TXT_108}" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Translate Key=TXT_109}" Foreground="{DynamicResource TextSecondary}" FontSize="14" Margin="0,5,15,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Translate Key='DarkClean starts monitoring automatically. Application history is read from Windows SRUM.'}" Foreground="{DynamicResource TextMuted}" FontSize="14" Margin="0,4,15,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button Content="{loc:Translate Key=TXT_112}" Command="{Binding RefreshCommand}" Style="{DynamicResource SecondaryButtonStyle}" />
+                </WrapPanel>
+            </Grid>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Translate Key=TXT_113}" Style="{DynamicResource SectionLabel}" />
+                        <TextBlock Text="{Binding DownloadSpeed}" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource TealBrush}" Margin="0,9,0,2" />
+                        <TextBlock Text="{loc:Translate Key=TXT_114}" Foreground="{DynamicResource TextMuted}" FontSize="14" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{DynamicResource CardBorderStyle}" Margin="4,0,4,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Translate Key=TXT_115}" Style="{DynamicResource SectionLabel}" />
+                        <TextBlock Text="{Binding UploadSpeed}" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,9,0,2" />
+                        <TextBlock Text="{loc:Translate Key=TXT_116}" Foreground="{DynamicResource TextMuted}" FontSize="14" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{DynamicResource CardBorderStyle}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Translate Key=TXT_117}" Style="{DynamicResource SectionLabel}" />
+                        <TextBlock Text="{Binding MonitoringState}" FontSize="16" FontWeight="Bold" Margin="0,12,0,5" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*" /><ColumnDefinition Width="0.85*" /></Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{DynamicResource CardBorderStyle}" Margin="0,0,7,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Translate Key=TXT_118}" FontSize="14" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Translate Key=TXT_119}" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" Margin="0,5,0,10" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding PingHost, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" ToolTip="{loc:Translate Key=TXT_120}" />
+                            <Button Grid.Column="1" Content="{loc:Translate Key=TXT_121}" Command="{Binding PingCommand}" Margin="8,0,0,0" />
+                        </Grid>
+                        <Grid Margin="0,12,0,8">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="{loc:Translate Key=TXT_122}" Style="{DynamicResource SectionLabel}" /><TextBlock Text="{Binding PingAverage}" FontSize="17" FontWeight="Bold" Margin="0,5,0,0" /></StackPanel>
+                            <StackPanel Grid.Column="1"><TextBlock Text="{loc:Translate Key=TXT_123}" Style="{DynamicResource SectionLabel}" /><TextBlock Text="{Binding PingMinimum}" FontSize="15" Margin="0,7,0,0" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="{loc:Translate Key=TXT_124}" Style="{DynamicResource SectionLabel}" /><TextBlock Text="{Binding PingMaximum}" FontSize="15" Margin="0,7,0,0" /></StackPanel>
+                            <StackPanel Grid.Column="3"><TextBlock Text="{loc:Translate Key=TXT_125}" Style="{DynamicResource SectionLabel}" /><TextBlock Text="{Binding PingJitter}" FontSize="15" Margin="0,7,0,0" /></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="{loc:Translate Key=TXT_126}" Style="{DynamicResource SectionLabel}" /><TextBlock Text="{Binding PingLoss}" FontSize="15" Margin="0,7,0,0" /></StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding PingStatus}" Foreground="{DynamicResource TextSecondary}" FontSize="14" />
+                        <TextBlock Text="{Binding PingInsight}" Foreground="{DynamicResource WarningBrush}" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{DynamicResource CardBorderStyle}" Margin="7,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding HistoryTitle}" FontSize="14" FontWeight="Bold" />
+                        <TextBlock Text="{Binding MonthTotal}" FontSize="25" FontWeight="Bold" Margin="0,10,0,6" Foreground="{DynamicResource TealBrush}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{loc:Translate Key=TXT_128}" Style="{DynamicResource SectionLabel}" />
+                                <TextBlock Text="{Binding MonthDownload}" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{loc:Translate Key=TXT_129}" Style="{DynamicResource SectionLabel}" />
+                                <TextBlock Text="{Binding MonthUpload}" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding HistoryRange}" Foreground="{DynamicResource TextSecondary}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,8" />
+                        <Button Content="{loc:Translate Key='Reset network usage'}" Command="{Binding ResetUsageCommand}" Style="{DynamicResource SecondaryButtonStyle}" HorizontalAlignment="Left" Padding="11,7" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="{DynamicResource NoticeBackground}" BorderBrush="{DynamicResource NoticeBorder}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{loc:Translate Key=TXT_130}" Foreground="{DynamicResource WarningBrush}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Translate Key=TXT_131}" Foreground="{DynamicResource TextSecondary}" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <Button Content="{loc:Translate Key=TXT_132}" Command="{Binding RestartAsAdministratorCommand}" Style="{DynamicResource SecondaryButtonStyle}" HorizontalAlignment="Left" Margin="0,9,0,0" Visibility="{Binding IsAdminRestartVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding CurrentApplicationsInfoText}" Foreground="{DynamicResource TextSecondary}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <TextBlock Text="{loc:Translate Key=TXT_133}" FontSize="14" FontWeight="Bold" Margin="0,1,0,4" />
+            <Border Style="{DynamicResource CardBorderStyle}" Padding="0" Margin="0,0,0,13" MinHeight="145">
+                <Grid>
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelInsetBackground}" Padding="11,8">
+                        <TextBlock Text="{loc:Translate Key=TXT_134}" Foreground="{DynamicResource TextMuted}" FontSize="14" TextWrapping="Wrap" />
+                    </Border>
+                    <DataGrid ItemsSource="{Binding CurrentApplications}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" BorderThickness="0" CanUserAddRows="False" MaxHeight="234">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{loc:Translate Key=TXT_068}" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource IconTileBackground}" Padding="4" Margin="0,0,10,0"><Image Source="{Binding ApplicationIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" /></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding ProcessId, StringFormat='PID {0}'}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                                    <TextBlock Text="  •  " FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                                    <TextBlock Text="{Binding ClassificationText}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                                    <TextBlock Text="  •  " FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                                    <TextBlock Text="{Binding ConnectionKindText}" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{loc:Translate Key=TXT_135}" Binding="{Binding DownloadRateText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                            <DataGridTextColumn Header="{loc:Translate Key=TXT_136}" Binding="{Binding UploadRateText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                            <DataGridTextColumn Header="{loc:Translate Key=TXT_137}" Binding="{Binding SessionDownloadedText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                            <DataGridTextColumn Header="{loc:Translate Key=TXT_138}" Binding="{Binding SessionUploadedText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+                <TextBlock Text="{Binding CurrentApplicationsEmptyText}" Visibility="{Binding IsCurrentApplicationsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Padding="18" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="620" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="{loc:Translate Key=TXT_139}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
+            <Border Style="{DynamicResource CardBorderStyle}" Padding="0" MinHeight="135">
+                <Grid>
+                <DataGrid ItemsSource="{Binding MonthlyApplications}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" BorderThickness="0" CanUserAddRows="False" MaxHeight="234">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{loc:Translate Key=TXT_068}" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource IconTileBackground}" Padding="4" Margin="0,0,10,0">
+                                            <Image Source="{Binding ApplicationIcon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding ExecutablePath}" FontSize="12" Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{loc:Translate Key=TXT_128}" Binding="{Binding DownloadedText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                        <DataGridTextColumn Header="{loc:Translate Key=TXT_129}" Binding="{Binding UploadedText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                        <DataGridTextColumn Header="{loc:Translate Key=TXT_140}" Binding="{Binding TotalText}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="{Binding MonthlyApplicationsEmptyText}" Visibility="{Binding IsMonthlyApplicationsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Padding="18" VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="620" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

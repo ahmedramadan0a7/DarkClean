@@ -1,0 +1,141 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DarkClean.Views.GameModeView"
+             xmlns:loc="clr-namespace:DarkClean.Helpers">
+    <Grid Margin="0,10,0,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="{loc:Translate Key=TXT_059}" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Translate Key=TXT_060}" Foreground="{DynamicResource TextSecondary}" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Content="{loc:Translate Key=TXT_061}" Command="{Binding RefreshCommand}"
+                    Style="{DynamicResource SecondaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <Border Grid.Row="1" Style="{DynamicResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Translate Key=TXT_062}" Style="{DynamicResource SectionLabel}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
+                              MinWidth="260" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="{Binding Icon}" Width="24" Height="24" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Content="{loc:Translate Key=TXT_063}" Command="{Binding StartCommand}"
+                            Margin="10,0,8,0" />
+                    <Button Grid.Column="3" Content="{loc:Translate Key=TXT_064}" Command="{Binding StopCommand}"
+                            Style="{DynamicResource DangerButtonStyle}" />
+                </Grid>
+
+                <WrapPanel Grid.Row="1" Margin="0,14,0,0" VerticalAlignment="Center">
+                    <CheckBox Content="{loc:Translate Key=GM_001}" IsChecked="{Binding UseHighPriority}" Margin="0,0,22,8" />
+                    <CheckBox Content="{loc:Translate Key=GM_002}" IsChecked="{Binding SwitchToHighPerformancePlan}" Margin="0,0,22,8" />
+                    <CheckBox Content="{loc:Translate Key=GM_003}" IsChecked="{Binding TrimBackgroundMemory}" Margin="0,0,22,8" />
+                    <CheckBox Content="{loc:Translate Key='Freeze selected apps while the game runs'}" IsChecked="{Binding SuspendBackgroundApps}" Margin="0,0,0,8" ToolTip="{loc:Translate Key='Suspends the selected background apps completely instead of only lowering their priority. They resume when Game Mode stops.'}" />
+                </WrapPanel>
+
+                <Grid Grid.Row="2" Margin="0,7,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{loc:Translate Key=GM_007}" Foreground="{DynamicResource TextSecondary}"
+                                   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Translate Key=GM_008}" Foreground="{DynamicResource TextSecondary}"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{loc:Translate Key=GM_010}" Foreground="{DynamicResource TextSecondary}"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{loc:Translate Key=GM_012}" Foreground="{DynamicResource TextSecondary}"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{loc:Translate Key=GM_006}" Command="{Binding OpenGraphicsSettingsCommand}"
+                            Style="{DynamicResource SecondaryButtonStyle}" Padding="10,6" VerticalAlignment="Top" Margin="12,0,0,0" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{DynamicResource CardBorderStyle}" Padding="0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
+                    <TextBlock Text="{loc:Translate Key=GM_005}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="{loc:Translate Key=GM_011}" Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                               Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding BackgroundApps}" AutoGenerateColumns="False" IsReadOnly="False"
+                          CanUserAddRows="False" HeadersVisibility="Column" BorderThickness="0"
+                          CanUserSortColumns="True" SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{loc:Translate Key=GM_004}" Width="105">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsLowerPrioritySelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding IsCloseEligible}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Translate Key=TXT_067}" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding IsCloseEligible}" VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Translate Key=TXT_068}" Width="1.5*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Image Source="{Binding Icon}" Width="30" Height="30" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Publisher}" Foreground="{DynamicResource TextSecondary}" FontSize="11" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{loc:Translate Key=TXT_069}" Binding="{Binding ProcessId}" Width="1*"  ElementStyle="{StaticResource TableNumberCell}" />
+                        <DataGridTextColumn Header="{loc:Translate Key=TXT_070}" Binding="{Binding ExecutablePath}" Width="2*"  ElementStyle="{StaticResource TableTextCell}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="3" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="13" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" Foreground="{DynamicResource TealBrush}" />
+                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextSecondary}" FontSize="13"
+                           Margin="0,5,0,0" TextWrapping="Wrap" />
+                <Button Content="{loc:Translate Key=TXT_071}" Command="{Binding OpenWindowsSettingsCommand}"
+                        Style="{DynamicResource SecondaryButtonStyle}" HorizontalAlignment="Left" Margin="0,9,0,0" Padding="10,7" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
