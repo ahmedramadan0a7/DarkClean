@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using DarkClean.Helpers;
+using DarkClean.Services;
 
 namespace DarkClean.ViewModels;
 
@@ -17,6 +18,13 @@ public sealed class ProfileViewModel : ObservableObject
 
     public RelayCommand OpenSocialCommand { get; }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
+
+    /// <summary>The version badge, taken from the build itself.</summary>
+    public string VersionBadgeText =>
+        (LocalizationManager.Instance.IsArabic ? "الإصدار " : "VERSION ") + UpdateService.CurrentVersionText;
+
+    /// <summary>Rebuilds the visible text after the interface language changes.</summary>
+    public void NotifyLocalizationChanged() => OnPropertyChanged(nameof(VersionBadgeText));
 
     /// <summary>Opens one of the social profiles in the user's default browser.</summary>
     private void OpenSocial(string? url)

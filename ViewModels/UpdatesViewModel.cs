@@ -28,12 +28,15 @@ public sealed class UpdatesViewModel : ObservableObject
     private string _downloadUrl = string.Empty;
     private bool _isChecking;
     private bool _checkedThisSession;
+    private bool _isDownloading;
+    private double _downloadProgress;
+    private string _downloadMessage = string.Empty;
 
     public UpdatesViewModel(AppSettingsService settings)
     {
         _service = new UpdateService(settings.Current.UpdateManifestUrl);
         CheckCommand = new AsyncRelayCommand(() => CheckAsync());
-        OpenDownloadCommand = new RelayCommand(_ => OpenDownload());
+        DownloadCommand = new AsyncRelayCommand(() => DownloadAsync());
         BuildReleases();
         ApplyStatus();
     }
@@ -41,7 +44,7 @@ public sealed class UpdatesViewModel : ObservableObject
     public ObservableCollection<UpdateRelease> Releases { get; } = new();
 
     public AsyncRelayCommand CheckCommand { get; }
-    public RelayCommand OpenDownloadCommand { get; }
+    public AsyncRelayCommand DownloadCommand { get; }
 
     public string CurrentVersionText => UpdateService.CurrentVersionText;
 
@@ -75,6 +78,42 @@ public sealed class UpdatesViewModel : ObservableObject
 
     public bool HasDownloadUrl => !string.IsNullOrWhiteSpace(_downloadUrl);
 
+    /// <summary>True while the update package is being pulled into the Downloads folder.</summary>
+    public bool IsDownloading
+    {
+        get => _isDownloading;
+        private set
+        {
+            if (!SetProperty(ref _isDownloading, value)) return;
+            OnPropertyChanged(nameof(DownloadButtonText));
+            ApplyStatus();
+        }
+    }
+
+    /// <summary>Download progress from 0 to 100, shown on the bar under the buttons.</summary>
+    public double DownloadProgress
+    {
+        get => _downloadProgress;
+        private set
+        {
+            if (!SetProperty(ref _downloadProgress, value)) return;
+            OnPropertyChanged(nameof(DownloadButtonText));
+            ApplyStatus();
+        }
+    }
+
+    public string DownloadButtonText
+    {
+        get
+        {
+            var arabic = LocalizationManager.Instance.IsArabic;
+            if (!IsDownloading) return LocalizationManager.Instance.Translate("Download update");
+            return arabic
+                ? "بيتنزّل... " + (int)DownloadProgress + "%"
+                : "Downloading... " + (int)DownloadProgress + "%";
+        }
+    }
+
     /// <summary>Runs once when the window opens, so a new build is noticed without pressing anything.</summary>
     public async Task CheckOnStartupAsync()
     {
@@ -87,6 +126,7 @@ public sealed class UpdatesViewModel : ObservableObject
         if (IsChecking) return;
 
         IsChecking = true;
+        _downloadMessage = string.Empty;
         _state = StatusState.Checking;
         ApplyStatus();
 
@@ -156,6 +196,21 @@ public sealed class UpdatesViewModel : ObservableObject
     private void ApplyStatus()
     {
         var arabic = LocalizationManager.Instance.IsArabic;
+
+        if (_isDownloading)
+        {
+            Status = arabic
+                ? "بيتنزّل التحديث... " + (int)_downloadProgress + "%"
+                : "Downloading the update... " + (int)_downloadProgress + "%";
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(_downloadMessage))
+        {
+            Status = _downloadMessage;
+            return;
+        }
+
         Status = _state switch
         {
             StatusState.Checking => arabic ? "بيدور على تحديث..." : "Checking for updates...",
@@ -173,16 +228,46 @@ public sealed class UpdatesViewModel : ObservableObject
         OnPropertyChanged(nameof(HasUpdate));
     }
 
-    private void OpenDownload()
+    private async Task DownloadAsync()
     {
-        if (string.IsNullOrWhiteSpace(_downloadUrl)) return;
+        if (IsDownloading || string.IsNullOrWhiteSpace(_downloadUrl)) return;
+
+        var arabic = LocalizationManager.Instance.IsArabic;
+        _downloadMessage = string.Empty;
+        IsDownloading = true;
+        DownloadProgress = 0;
+
         try
         {
-            Process.Start(new ProcessStartInfo(_downloadUrl) { UseShellExecute = true });
+            var progress = new Progress<double>(value => DownloadProgress = value);
+            var path = await UpdateService.DownloadToDownloadsAsync(_downloadUrl, _latestVersion, progress);
+            _downloadMessage = arabic
+                ? "التنزيل خلص. الملف محفوظ في مجلد التنزيلات."
+                : "Download finished. The file is saved in your Downloads folder.";
+            RevealFile(path);
         }
         catch (Exception)
         {
-            // A link that cannot be opened leaves the page untouched.
+            _downloadMessage = arabic
+                ? "التنزيل فشل. جرب تاني، ولو فضل بيفشل نزّله من صفحة الإصدار."
+                : "The download failed. Try again, or download it from the release page.";
+        }
+        finally
+        {
+            IsDownloading = false;
+            ApplyStatus();
+        }
+    }
+
+    private static void RevealFile(string path)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // A file that cannot be revealed still sits in the Downloads folder.
         }
     }
 }

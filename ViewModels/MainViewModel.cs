@@ -93,6 +93,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string CurrentPageTitle { get => _currentPageTitle; private set => SetProperty(ref _currentPageTitle, value); }
     public FlowDirection CurrentFlowDirection { get => _currentFlowDirection; private set => SetProperty(ref _currentFlowDirection, value); }
 
+    /// <summary>The version badge beside the page title, taken from the build itself.</summary>
+    public string VersionBadgeText =>
+        (LocalizationManager.Instance.IsArabic ? "الإصدار " : "VERSION ") + UpdateService.CurrentVersionText;
+
     public RelayCommand NavigateDashboardCommand { get; }
     public RelayCommand NavigateCleanerCommand { get; }
     public RelayCommand NavigateProcessesCommand { get; }
@@ -174,6 +178,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             BackgroundApps.NotifyLocalizationChanged();
             Services.NotifyLocalizationChanged();
             Updates.NotifyLocalizationChanged();
+            Profile.NotifyLocalizationChanged();
+            OnPropertyChanged(nameof(VersionBadgeText));
         }
     }
 

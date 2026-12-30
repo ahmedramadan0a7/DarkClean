@@ -119,4 +119,65 @@ public sealed class UpdateService
 
         return Array.Empty<string>();
     }
+
+    /// <summary>
+    /// Pulls the update package straight into the user's Downloads folder and reports progress,
+    /// so pressing Download update never opens a browser.
+    /// </summary>
+    public static async Task<string> DownloadToDownloadsAsync(
+        string url,
+        string version,
+        IProgress<double>? progress = null,
+        CancellationToken token = default)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
+        response.EnsureSuccessStatusCode();
+
+        var total = response.Content.Headers.ContentLength ?? -1L;
+        var fileName = ResolveFileName(response, url, version);
+
+        var folder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, fileName);
+
+        await using var source = await response.Content.ReadAsStreamAsync(token);
+        await using var target = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
+
+        var buffer = new byte[81920];
+        long received = 0;
+        int read;
+        while ((read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), token)) > 0)
+        {
+            await target.WriteAsync(buffer.AsMemory(0, read), token);
+            received += read;
+            if (total > 0) progress?.Report(received * 100d / total);
+        }
+
+        progress?.Report(100d);
+        return path;
+    }
+
+    private static string ResolveFileName(HttpResponseMessage response, string url, string version)
+    {
+        var name = response.Content.Headers.ContentDisposition?.FileNameStar
+                   ?? response.Content.Headers.ContentDisposition?.FileName;
+        name = name?.Trim().Trim('"');
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            var clean = url.Split('?')[0].TrimEnd('/');
+            var last = clean[(clean.LastIndexOf('/') + 1)..];
+            name = Uri.UnescapeDataString(last);
+        }
+
+        if (string.IsNullOrWhiteSpace(name) || !name.Contains('.'))
+            name = "DarkClean-" + (string.IsNullOrWhiteSpace(version) ? "update" : version.Trim()) + "-win-x64.zip";
+
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+            name = name.Replace(invalid, '_');
+
+        return name;
+    }
 }

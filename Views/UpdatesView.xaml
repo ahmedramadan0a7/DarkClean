@@ -28,9 +28,13 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="18,0,0,0">
                         <Button Content="{Binding CheckButtonText}" Style="{DynamicResource SecondaryButtonStyle}"
                                 Command="{Binding CheckCommand}" MinWidth="180" HorizontalContentAlignment="Center" />
-                        <Button Content="{loc:Translate Key='Download update'}" Command="{Binding OpenDownloadCommand}"
+                        <Button Content="{Binding DownloadButtonText}" Command="{Binding DownloadCommand}"
                                 MinWidth="180" HorizontalAlignment="Stretch" Margin="0,8,0,0"
                                 Visibility="{Binding HasDownloadUrl, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        <ProgressBar Height="6" Margin="0,8,0,0" Minimum="0" Maximum="100"
+                                     Value="{Binding DownloadProgress}"
+                                     Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource AccentSoft}"
+                                     Visibility="{Binding IsDownloading, Converter={StaticResource BooleanToVisibilityConverter}}" />
                     </StackPanel>
                 </Grid>
             </Border>

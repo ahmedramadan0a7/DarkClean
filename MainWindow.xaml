@@ -79,7 +79,7 @@
                                VerticalAlignment="Center" />
                     <Border Background="{DynamicResource AccentSoft}" CornerRadius="8"
                             Padding="9,4" Margin="13,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Translate Key=TXT_016}" FontSize="11"
+                        <TextBlock Text="{Binding VersionBadgeText}" FontSize="11"
                                    FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                     </Border>
                 </StackPanel>

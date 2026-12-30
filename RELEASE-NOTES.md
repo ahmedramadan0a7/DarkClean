@@ -1,12 +1,13 @@
 # DarkClean 1.0.1
 
-DarkClean is now published by A7 Studio.
+DarkClean is now published by A7 Studio, and the update downloads inside the app.
 
 ## What's new in 1.0.1
 
 - Publisher, company and copyright metadata are now A7 Studio, in the exe and in the installer.
 - The About page credits A7 Studio in both languages.
 - Added a copyright notice and a proprietary `LICENSE`.
+- The Download update button now fetches the package inside DarkClean: a progress bar shows the download, the file lands in your Downloads folder, and no browser opens.
 - No feature changes: same tools, same behaviour as 1.0.0.
 
 ## What it does

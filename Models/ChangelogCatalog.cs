@@ -13,7 +13,7 @@ public static class ChangelogCatalog
             new()
             {
                 Version = "1.0.1",
-                Title = arabic ? "هوية A7 Studio" : "A7 Studio branding",
+                Title = arabic ? "هوية A7 Studio وتنزيل التحديث" : "A7 Studio branding and in-app updates",
                 Date = arabic ? "ديسمبر 2026" : "December 2026",
                 Highlights = arabic ? Arabic101 : English101
             },
@@ -48,14 +48,16 @@ public static class ChangelogCatalog
     {
         "Published by A7 Studio.",
         "Copyright notice and a proprietary license added.",
-        "The installer and the exe now show A7 Studio as the publisher."
+        "The installer and the exe now show A7 Studio as the publisher.",
+        "The Download update button now fetches the package inside DarkClean, with a progress bar and no browser window."
     };
 
     private static readonly string[] Arabic101 =
     {
         "البرنامج بقى باسم A7 Studio.",
         "إشعار حقوق النشر وترخيص خاص.",
-        "الـ installer والـ exe بيعرضوا A7 Studio كالناشر."
+        "الـ installer والـ exe بيعرضوا A7 Studio كالناشر.",
+        "زر تحميل التحديث بينزّل الملف جوه البرنامج من غير متصفح، مع شريط تقدم."
     };
 
     private static readonly string[] Arabic100 =
