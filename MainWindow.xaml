@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:DarkClean.Helpers"
+        x:Class="DarkClean.MainWindow"
+        Title="DarkClean" Icon="Assets/DarkClean.ico" Height="880" Width="1440" MinHeight="700" MinWidth="1080"
+        FlowDirection="{Binding CurrentFlowDirection}"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackground}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True" Margin="16,19,16,16">
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Margin="4,4,0,27">
+                        <Image Source="Assets/DarkClean.png" Width="42" Height="42" VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Translate Key=TXT_001}" FontSize="19" FontWeight="Bold" />
+                            <TextBlock Text="{loc:Translate Key=TXT_002}" FontSize="11"
+                                       Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Translate Key=TXT_003}" Style="{DynamicResource SectionLabel}"
+                               Margin="8,0,0,10" />
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateDashboardCommand}" Tag="◫" Content="{loc:Translate Key=TXT_004}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateCleanerCommand}" Tag="✦" Content="{loc:Translate Key=TXT_005}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateProcessesCommand}" Tag="▤" Content="{loc:Translate Key=TXT_006}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateMemoryOptimizerCommand}" Tag="◉" Content="{loc:Translate Key=TXT_007}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateStartupAppsCommand}" Tag="⇧" Content="{loc:Translate Key='Startup apps'}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateBackgroundAppsCommand}" Tag="◍" Content="{loc:Translate Key='Background apps'}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateServicesCommand}" Tag="⛭" Content="{loc:Translate Key='Services'}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateNetworkCommand}" Tag="⌁" Content="{loc:Translate Key=TXT_008}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigatePrivacyCommand}" Tag="◈" Content="{loc:Translate Key=TXT_009}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateGameModeCommand}" Tag="▶" Content="{loc:Translate Key=TXT_010}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateFileRemovalCommand}" Tag="⌫" Content="{loc:Translate Key=TXT_011}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateDiskAnalyzerCommand}" Tag="▦" Content="{loc:Translate Key='Disk Analyzer'}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateHistoryCommand}" Tag="◷" Content="{loc:Translate Key=TXT_012}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateSettingsCommand}" Tag="⚙" Content="{loc:Translate Key=TXT_013}" />
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateUpdatesCommand}" Tag="↻">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{loc:Translate Key='Updates'}" VerticalAlignment="Center" />
+                                <Border Width="7" Height="7" CornerRadius="4" Margin="8,0,0,0" VerticalAlignment="Center"
+                                        Background="{DynamicResource AccentBrush}"
+                                        Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{DynamicResource NavButtonStyle}" Command="{Binding NavigateProfileCommand}" Tag="ℹ" Content="{loc:Translate Key='My profile'}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Main content -->
+        <Grid Grid.Column="1" Margin="28,20,28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="66" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="2,0,2,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentPageTitle}" FontSize="24" FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource AccentSoft}" CornerRadius="8"
+                            Padding="9,4" Margin="13,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Translate Key=TXT_016}" FontSize="11"
+                                   FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource TealBrush}"
+                             VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Translate Key=TXT_017}" Foreground="{DynamicResource TextSecondary}"
+                               FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" Background="Transparent" CornerRadius="14" ClipToBounds="False">
+                <ContentControl Content="{Binding CurrentPage}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

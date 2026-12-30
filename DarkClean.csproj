@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>DarkClean</AssemblyName>
+    <RootNamespace>DarkClean</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\DarkClean.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Authors>DarkClean</Authors>
+    <Description>Windows system utility with safe cleanup, process and memory monitoring, Windows SRUM network usage history, automatic per-process network monitoring, privacy activity indicators, optional game focus mode, and refined dark/light interface themes with explicit ComboBox popup contrast, Windows SRUM history with a local reset baseline, a configurable hardware monitor in the Windows notification area, and a reversible game focus mode with power-plan restore, temporary process-priority management, and optional background working-set trimming.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\DarkClean.ico" />
+    <Resource Include="Assets\DarkClean.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+    <PackageReference Include="SrumData" Version="2026.10.2" />
+  </ItemGroup>
+</Project>
