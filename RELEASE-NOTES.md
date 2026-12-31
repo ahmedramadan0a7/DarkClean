@@ -36,4 +36,4 @@ Windows 10 or 11, x64. Per-app network rates (ETW), the SRUM history and switchi
 
 The installer and the exe are not code-signed, so Windows SmartScreen shows "Windows protected your PC" on first run. Choose More info, then Run anyway.
 
-Copyright (c) 2026 A7 Studio. All rights reserved.
+Copyright (c) 2026 A7 Studio. Released under the MIT License.
