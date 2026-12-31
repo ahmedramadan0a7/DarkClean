@@ -19,7 +19,7 @@
     <Authors>A7 Studio</Authors>
     <Company>A7 Studio</Company>
     <Product>DarkClean</Product>
-    <Copyright>© 2026 A7 Studio. All rights reserved.</Copyright>
+    <Copyright>Copyright (c) 2026 A7 Studio</Copyright>
     <Description>Windows system utility with safe cleanup, process and memory monitoring, Windows SRUM network usage history, automatic per-process network monitoring, privacy activity indicators, optional game focus mode, and refined dark/light interface themes with explicit ComboBox popup contrast, Windows SRUM history with a local reset baseline, a configurable hardware monitor in the Windows notification area, and a reversible game focus mode with power-plan restore, temporary process-priority management, and optional background working-set trimming.</Description>
   </PropertyGroup>
   <ItemGroup>
