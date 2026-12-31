@@ -1,33 +1,21 @@
-A7 STUDIO - DARKCLEAN LICENSE
-Copyright (c) 2026 A7 Studio. All rights reserved.
+MIT License
 
-DarkClean, including its source code, interface, artwork, name and logo, is the
-property of A7 Studio and is protected by copyright law.
+Copyright (c) 2026 A7 Studio
 
-1. Permission to use
-   You may download and run the builds that A7 Studio publishes, free of charge,
-   for personal use on your own computers.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-2. Restrictions
-   Without written permission from A7 Studio you may not:
-   - copy the software, except for one backup copy of a published build;
-   - modify, translate, adapt or create derivative works from it;
-   - reverse engineer, decompile or disassemble it, except where the law
-     expressly allows it;
-   - redistribute, sublicense, rent, sell or publish it, in whole or in part;
-   - remove or alter any copyright, trademark or attribution notice.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-3. No warranty
-   The software is provided "as is", without warranty of any kind. A7 Studio is
-   not liable for any damage or data loss arising from its use. Clean, optimise
-   and delete at your own risk, and keep backups.
-
-4. Termination
-   This licence ends automatically if you break any of its terms. On termination
-   you must stop using the software and delete every copy you hold.
-
-5. Contact
-   For permission requests, contact A7 Studio through
-   https://github.com/ahmedramadan0a7/DarkClean
-
-This notice is a plain-language licence, not legal advice.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
