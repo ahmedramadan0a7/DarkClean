@@ -1,18 +1,18 @@
 # DarkClean
 
-<p align="center"><img src="docs/readme/hero.png" alt="DarkClean"></p>
+A free, open-source Windows cleaner, RAM optimizer and system monitor. One window, no account, no ads, no cloud.
+
+- **Clean safely**: temporary files, browser cache, prefetch and logs, with the size shown before anything is deleted.
+- **Free the RAM you choose**: pick which background apps give memory back, and see the before and after.
+- **Watch the machine**: live CPU, RAM and GPU in the tray, plus `Ctrl+Alt+M` to free RAM from anywhere.
+- **Windows 10 and 11 · Arabic and English · MIT licence**
 
 <p align="center">
-  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2EE6A8?style=flat-square">
-  <img alt="Arabic and English" src="https://img.shields.io/badge/language-Arabic%20%2B%20English-2EE6A8?style=flat-square">
-  <img alt="No account" src="https://img.shields.io/badge/account-not%20required-2EE6A8?style=flat-square">
-  <img alt="No cloud" src="https://img.shields.io/badge/cloud-none-2EE6A8?style=flat-square">
-  <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-2EE6A8?style=flat-square">
+  <a href="https://github.com/ahmedramadan0a7/DarkClean/releases/latest"><b>⬇ Download the latest release</b></a> · <code>DarkClean-Setup-1.0.1.exe</code> · 69 MB · Windows 10/11 x64 · no admin rights<br>
+  Free and open source. <a href="https://github.com/ahmedramadan0a7/DarkClean"><b>Star the repo ⭐</b></a> if it saves you time.
 </p>
 
-<p align="center">Windows 10 and 11 · Arabic and English · no account, no ads, no cloud</p>
-
-<p align="center"><img src="docs/readme/stats.png" alt="0 accounts, 0 cloud, 12 tools in one window, free"></p>
+<p align="center"><img src="docs/readme/hero.png" alt="DarkClean: CPU, RAM, GPU and network in one window"></p>
 
 ## What it does
 
@@ -125,8 +125,8 @@ The Updates page shows the release history and checks `version.json` for a newer
 
 ## License
 
-DarkClean is proprietary software. Copyright (c) 2026 A7 Studio. All rights reserved.
+DarkClean is free and open source under the [MIT License](LICENSE). Copyright (c) 2026 A7 Studio.
 
-You may download and run the published builds for personal use. Copying, modifying, redistributing or reselling the software, in whole or in part, needs written permission from A7 Studio. See [LICENSE](LICENSE) for the full terms.
+You can use, modify and redistribute the code, including in commercial work, as long as the copyright notice and the licence text stay with it. The software comes with no warranty. The DarkClean name and logo are A7 Studio's product identity, which the MIT licence does not grant.
 
 <p align="center"><sub>DarkClean is a product of A7 Studio.</sub></p>
