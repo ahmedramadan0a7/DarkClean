@@ -83,8 +83,8 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
             }
             SelectedGame = null;
             Status = LocalizationManager.Instance.IsArabic
-                ? $"تم العثور على {Games.Count:N0} تطبيقًا خارجيًا موثوقًا وله نافذة ظاهرة. تم استبعاد خدمات النظام والعمليات غير المعروفة وبرامج الحماية المعروفة."
-                : $"Found {Games.Count} verified third-party windowed apps. Windows services, unknown processes and recognized security products are excluded.";
+                ? $"تم العثور على {Games.Count:N0} تطبيقًا خارجيًا. الألعاب المثبتة في مكتبات Steam وEpic وغيرها بتظهر حتى لو ملهاش نافذة ظاهرة. ولو اللعبة شغالة بصلاحية مسؤول، شغّل DarkClean كمسؤول عشان تظهر في القائمة. تم استبعاد خدمات النظام والعمليات غير المعروفة وبرامج الحماية المعروفة."
+                : $"Found {Games.Count:N0} third-party apps. Games installed in Steam, Epic and similar libraries are listed even without a visible window. If a game runs as administrator, start DarkClean as administrator so it can appear here. Windows services, unknown processes and recognized security products are excluded.";
         }
         catch (Exception ex)
         {

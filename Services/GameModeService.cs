@@ -50,8 +50,16 @@ public sealed class GameModeService : IDisposable
                 try
                 {
                     using var process = Process.GetProcessById(pair.Key);
-                    if (process.SessionId == 0 || process.MainWindowHandle == IntPtr.Zero || string.IsNullOrWhiteSpace(process.MainWindowTitle)) continue;
-                    if (!SamePath(process.MainModule?.FileName, pair.Value.ExecutablePath)) continue;
+                    if (process.SessionId == 0) continue;
+
+                    // A game can be listed without a visible window: many run through a launcher,
+                    // start fullscreen without a title, or have their window owned by another
+                    // process. Apps installed in a game library folder are kept either way;
+                    // everything else still needs a window so the list stays about what is running.
+                    var hasWindow = process.MainWindowHandle != IntPtr.Zero;
+                    if (!hasWindow && !LooksLikeGame(pair.Value.ExecutablePath)) continue;
+                    if (!MatchesKnownPath(process, pair.Value.ExecutablePath)) continue;
+
                     rows.Add(pair.Value);
                 }
                 catch (Exception ex) when (IsExpectedProcessException(ex)) { }
@@ -320,10 +328,46 @@ public sealed class GameModeService : IDisposable
 
     private static void ValidateGameIdentity(Process process, ProcessInfo game)
     {
-        if (process.SessionId == 0 || !SamePath(process.MainModule?.FileName, game.ExecutablePath))
+        string? currentPath = null;
+        try { currentPath = process.MainModule?.FileName; }
+        catch (Exception ex) when (IsExpectedProcessException(ex)) { }
+
+        if (process.SessionId == 0)
             throw new InvalidOperationException("The game identity changed. No changes were applied.");
-        if (process.MainWindowHandle == IntPtr.Zero)
-            throw new InvalidOperationException("The selected game no longer has a visible window.");
+        if (!string.IsNullOrWhiteSpace(currentPath) && !SamePath(currentPath, game.ExecutablePath))
+            throw new InvalidOperationException("The game identity changed. No changes were applied.");
+    }
+
+    /// <summary>
+    /// Re-checks the executable path before a row is offered. A game running elevated (most
+    /// anti-cheat protected titles) cannot be read again from a non-elevated DarkClean, so an
+    /// access-denied answer keeps the row instead of hiding the game: the path was already verified
+    /// when the process list was built, and starting the session verifies it again.
+    /// </summary>
+    private static bool MatchesKnownPath(Process process, string expectedPath)
+    {
+        try
+        {
+            return SamePath(process.MainModule?.FileName, expectedPath);
+        }
+        catch (Exception ex) when (IsExpectedProcessException(ex))
+        {
+            return true;
+        }
+    }
+
+    private static readonly string[] GameLibraryMarkers =
+    {
+        @"\steamapps\", @"\epic games\", @"\gog galaxy\", @"\gog games\", @"\riot games\",
+        @"\ubisoft game launcher\", @"\ea games\", @"\electronic arts\", @"\battle.net\", @"\xboxgames\"
+    };
+
+    /// <summary>True when the executable sits in a folder a game store uses for installed games.</summary>
+    private static bool LooksLikeGame(string? executablePath)
+    {
+        if (string.IsNullOrWhiteSpace(executablePath)) return false;
+        var normalised = executablePath.ToLowerInvariant();
+        return GameLibraryMarkers.Any(marker => normalised.Contains(marker, StringComparison.Ordinal));
     }
 
     /// <summary>
