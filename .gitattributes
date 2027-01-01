@@ -5,3 +5,7 @@
 *.png binary
 *.ico binary
 *.jpg binary
+
+# Inno Setup reads an LF-only script as a single line and then reports that AppName is missing,
+# so the .iss keeps its CRLF bytes in the repository instead of being normalised to LF.
+*.iss -text

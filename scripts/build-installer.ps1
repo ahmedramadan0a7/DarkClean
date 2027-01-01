@@ -37,7 +37,9 @@ $content = Get-Content -LiteralPath $iss -Raw
 $content = [regex]::Replace($content, '(?m)^AppVersion=.*$', "AppVersion=$version")
 $content = [regex]::Replace($content, '(?m)^AppVerName=.*$', "AppVerName=DarkClean $version")
 $content = [regex]::Replace($content, '(?m)^OutputBaseFilename=.*$', "OutputBaseFilename=DarkClean-Setup-$version")
-Set-Content -LiteralPath $resolved -Value $content -Encoding UTF8
+# Inno Setup reads an LF-only script as a single line, so the resolved copy is written with CRLF.
+$content = [regex]::Replace($content, "\r?\n", "`r`n")
+[System.IO.File]::WriteAllText($resolved, $content, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "Building installer for version $version..." -ForegroundColor Cyan
 try {
