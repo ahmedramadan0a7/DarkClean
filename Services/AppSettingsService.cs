@@ -99,6 +99,21 @@ public sealed class AppSettingsService
         PersistPreferences();
     }
 
+    /// <summary>Remembers the automatic optimization switch and its threshold.</summary>
+    public void SaveAutoOptimize(bool enabled, int thresholdPercent)
+    {
+        _preferences.AutoOptimizeEnabled = enabled;
+        _preferences.AutoOptimizeThresholdPercent = Math.Clamp(thresholdPercent, 50, 95);
+        PersistPreferences();
+    }
+
+    /// <summary>Stamps the last automatic pass so the settings page can show it.</summary>
+    public void RecordAutoOptimizeRun()
+    {
+        _preferences.AutoOptimizeLastRunUtc = DateTime.UtcNow;
+        PersistPreferences();
+    }
+
     /// <summary>Drops a hand-added game again, for example when its executable was moved.</summary>
     public void RemoveManualGame(string executablePath)
     {
@@ -185,4 +200,8 @@ public sealed class AppPreferences
     public string UpdateManifestUrl { get; set; } = "";
     // Games the user added by hand, for installs outside the known game library folders.
     public List<string> ManualGames { get; set; } = new();
+    // Automatic memory optimization: run the one-click pass when usage stays above the threshold.
+    public bool AutoOptimizeEnabled { get; set; }
+    public int AutoOptimizeThresholdPercent { get; set; } = 80;
+    public DateTime? AutoOptimizeLastRunUtc { get; set; }
 }

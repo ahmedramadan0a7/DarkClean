@@ -53,6 +53,7 @@ public static class ChangelogCatalog
 
     private static readonly string[] English102 =
     {
+        "Automatic memory optimization: pick a threshold in Settings and DarkClean runs the same pass by itself when usage stays high, with a cooldown, hysteresis and a log of every run.",
         "The CPU percentage now comes from the same Windows counter Task Manager reads, so turbo and throttling no longer make the two numbers disagree.",
         "The CPU, RAM and GPU gauges refresh every second on a worker thread, so the dashboard stays responsive while they update.",
         "Free Up RAM now trims working sets, purges the standby list and trims the system file cache in one pass, and reports what Windows itself shows before and after.",
@@ -66,6 +67,7 @@ public static class ChangelogCatalog
 
     private static readonly string[] Arabic102 =
     {
+        "تحسين ذاكرة تلقائي: اختار حد من الإعدادات وDarkClean بيعمل نفس التحسين لوحده لما الاستخدام يفضل عالي، مع فترة انتظار وسجل لكل مرة.",
         "نسبة المعالج بقت من نفس العداد اللي Task Manager بيقرأ منه، فالتيربو والتهدئة مش هيخلوا الرقمين يختلفوا.",
         "مؤشرات المعالج والذاكرة وكارت الشاشة بتتحدث كل ثانية على خيط منفصل، فالواجهة بتفضل سريعة وهي بتتحدث.",
         "تحرير الذاكرة بقى بيعمل التلاتة في مرة واحدة: تقليل الأجزاء المقيمة، تفريغ قائمة Standby، وتقليم كاش ملفات النظام، وبيعرض أرقام Windows نفسه قبل وبعد.",

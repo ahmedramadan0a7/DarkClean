@@ -19,6 +19,8 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     private bool _ramHotkeyEnabled;
     private bool _showHotkeyNotification;
     private bool _combineTrayIcons;
+    private bool _autoOptimizeEnabled;
+    private int _autoOptimizeThresholdPercent;
     private string _trayNumberColor;
     private uint _ramHotkeyModifiers;
     private uint _ramHotkeyKey;
@@ -41,6 +43,8 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         _ramHotkeyEnabled = settings.Current.RamHotkeyEnabled;
         _showHotkeyNotification = settings.Current.ShowHotkeyNotification;
         _combineTrayIcons = settings.Current.CombineTrayIcons;
+        _autoOptimizeEnabled = settings.Current.AutoOptimizeEnabled;
+        _autoOptimizeThresholdPercent = Math.Clamp(settings.Current.AutoOptimizeThresholdPercent, 50, 95);
         _trayNumberColor = settings.Current.TrayNumberColor;
         _ramHotkeyModifiers = settings.Current.RamHotkeyModifiers;
         _ramHotkeyKey = settings.Current.RamHotkeyKey;
@@ -76,6 +80,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ShowStartup));
             OnPropertyChanged(nameof(ShowTray));
             OnPropertyChanged(nameof(ShowHotkey));
+            OnPropertyChanged(nameof(ShowAutoOptimize));
         }
     }
 
@@ -83,6 +88,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public bool ShowStartup => SelectedSection?.Key == "startup";
     public bool ShowTray => SelectedSection?.Key == "tray";
     public bool ShowHotkey => SelectedSection?.Key == "hotkey";
+    public bool ShowAutoOptimize => SelectedSection?.Key == "auto";
     public string SelectedTheme
     {
         get => _selectedTheme;
@@ -119,6 +125,29 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
     public bool RamHotkeyEnabled { get => _ramHotkeyEnabled; set => SetProperty(ref _ramHotkeyEnabled, value); }
     public bool ShowHotkeyNotification { get => _showHotkeyNotification; set => SetProperty(ref _showHotkeyNotification, value); }
     public bool CombineTrayIcons { get => _combineTrayIcons; set => SetProperty(ref _combineTrayIcons, value); }
+    public bool AutoOptimizeEnabled { get => _autoOptimizeEnabled; set => SetProperty(ref _autoOptimizeEnabled, value); }
+    public int AutoOptimizeThresholdPercent
+    {
+        get => _autoOptimizeThresholdPercent;
+        set
+        {
+            if (!SetProperty(ref _autoOptimizeThresholdPercent, Math.Clamp(value, 50, 95))) return;
+            OnPropertyChanged(nameof(AutoOptimizeThresholdText));
+        }
+    }
+    public string AutoOptimizeThresholdText => $"{AutoOptimizeThresholdPercent}%";
+
+    /// <summary>When the watchdog last ran on its own, so the setting is not a black box.</summary>
+    public string AutoOptimizeLastRunText
+    {
+        get
+        {
+            var last = _settings.Current.AutoOptimizeLastRunUtc;
+            var isArabic = LocalizationManager.Instance.IsArabic;
+            if (last is null) return isArabic ? "لسه ما اشتغلش تلقائيًا." : "Has not run automatically yet.";
+            return (isArabic ? "آخر تحسين تلقائي: " : "Last automatic pass: ") + last.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm");
+        }
+    }
     public string TrayNumberColor
     {
         get => _trayNumberColor;
@@ -272,6 +301,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         Sections.Add(new SettingSection("startup", LocalizationManager.Instance.Translate("Startup")));
         Sections.Add(new SettingSection("tray", LocalizationManager.Instance.Translate("Tray icons")));
         Sections.Add(new SettingSection("hotkey", LocalizationManager.Instance.Translate("Shortcut")));
+        Sections.Add(new SettingSection("auto", LocalizationManager.Instance.Translate("Automatic optimization")));
         SelectedSection = Sections.FirstOrDefault(section => section.Key == sectionKey) ?? Sections[0];
 
         _suppressThemeApply = true;
@@ -293,6 +323,13 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
 
     public void Dispose() => LocalizationManager.Instance.PropertyChanged -= OnLanguageChanged;
 
+    /// <summary>Called when the watchdog ran, so the page shows when it last happened.</summary>
+    public void NotifyAutoOptimizeRan(string? message = null)
+    {
+        OnPropertyChanged(nameof(AutoOptimizeLastRunText));
+        if (!string.IsNullOrWhiteSpace(message)) Status = message;
+    }
+
     private static Brush ToBrush(string hex)
     {
         try
@@ -311,6 +348,7 @@ public sealed class SettingsViewModel : ObservableObject, IDisposable
         {
             _settings.Save(SelectedTheme, SelectedLanguage, RunAtStartup, ShowCpuInTray, ShowRamInTray, ShowGpuInTray,
                 RamHotkeyEnabled, _ramHotkeyModifiers, _ramHotkeyKey, ShowHotkeyNotification, CombineTrayIcons, TrayNumberColor);
+            _settings.SaveAutoOptimize(AutoOptimizeEnabled, AutoOptimizeThresholdPercent);
             LocalizationManager.Instance.SetLanguage(SelectedLanguage);
             ShowStatus(SelectedLanguage == "ar" ? "تم حفظ الإعدادات." : "Settings saved.", autoClear: true);
             HotkeySettingsSaved?.Invoke(this, EventArgs.Empty);

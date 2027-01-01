@@ -67,6 +67,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         NavigateSettingsCommand = new RelayCommand(_ => ShowPage(Settings, "Settings"));
         NavigateProfileCommand = new RelayCommand(_ => ShowPage(Profile, "My profile"));
         NavigateUpdatesCommand = new RelayCommand(_ => ShowPage(Updates, "Updates"));
+        // Watches RAM usage in the background, independently of the page on screen, so the
+        // automatic pass also works while DarkClean sits in the notification area.
+        AutoOptimize = new AutoMemoryOptimizer(memoryStatus, _appSettings,
+            () => MemoryOptimizer.RunAutomaticPassAsync(),
+            () => GameMode.IsActive,
+            System.Windows.Threading.Dispatcher.CurrentDispatcher);
+        AutoOptimize.PassCompleted += message => Settings.NotifyAutoOptimizeRan(message);
+        AutoOptimize.Start();
+
         _ = Updates.CheckOnStartupAsync();
         Dashboard.StartLiveRefresh();
         _ = Dashboard.RefreshAsync();
@@ -88,6 +97,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ServicesViewModel Services { get; }
     public ProfileViewModel Profile { get; }
     public UpdatesViewModel Updates { get; }
+    public AutoMemoryOptimizer AutoOptimize { get; }
     public AppPreferences Preferences => _appSettings.Current;
     public object CurrentPage { get => _currentPage; private set => SetProperty(ref _currentPage, value); }
     public string CurrentPageTitle { get => _currentPageTitle; private set => SetProperty(ref _currentPageTitle, value); }
@@ -216,6 +226,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         GameMode.Dispose();
         Privacy.Dispose();
         DiskAnalyzer.Dispose();
+        AutoOptimize.Dispose();
         Settings.Dispose();
     }
 }

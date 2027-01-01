@@ -171,6 +171,27 @@
                         </Border>
                     </StackPanel>
 
+                    <StackPanel Visibility="{Binding ShowAutoOptimize, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{loc:Translate Key='Automatic optimization'}" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Translate Key='Let DarkClean free RAM by itself when usage stays high.'}" Foreground="{DynamicResource TextSecondary}" FontSize="13" Margin="0,4,0,14" />
+                        <Border Style="{DynamicResource CardBorderStyle}">
+                            <StackPanel>
+                                <CheckBox Content="{loc:Translate Key='Optimize RAM automatically'}" IsChecked="{Binding AutoOptimizeEnabled}" />
+                                <TextBlock Text="{loc:Translate Key='Threshold'}" Style="{DynamicResource SectionLabel}" Margin="0,16,0,0" />
+                                <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                    <Slider Width="320" Minimum="50" Maximum="95" TickFrequency="5" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center" Value="{Binding AutoOptimizeThresholdPercent, Mode=TwoWay}" />
+                                    <TextBlock Text="{Binding AutoOptimizeThresholdText}" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <TextBlock Text="{loc:Translate Key='Runs the same pass as Free Up RAM: working sets, standby list and system file cache. It waits ten minutes between runs, only starts when usage stays above the threshold, and never runs over a full-screen game or video.'}"
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" />
+                                <TextBlock Text="{loc:Translate Key='The standby purge and the file-cache trim need administrator rights; without them the pass only trims working sets.'}"
+                                           Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Text="{Binding AutoOptimizeLastRunText}" Foreground="{DynamicResource TextMuted}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
                 </StackPanel>
             </ScrollViewer>
         </Grid>

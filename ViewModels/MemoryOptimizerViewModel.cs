@@ -24,6 +24,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
     private string _details = string.Empty;
     private long _lastFreedBytes;
     private bool _elevationPromptShown;
+    private bool _lastPassNeedsAdmin;
     // Trimming very small processes frees almost nothing but still costs page faults later,
     // so the pass skips them; everything above this is trimmed.
     private const long MinTrimBytes = 16L * 1024 * 1024;
@@ -206,6 +207,28 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
             return LocalizationManager.Instance.IsArabic
                 ? "تعذر إكمال تحسين الذاكرة."
                 : "Memory optimization did not complete.";
+        }
+        finally { _silentHotkeyRun = false; }
+    }
+
+    /// <summary>
+    /// The pass the automatic watchdog runs: the same work as Free Up RAM, with no dialogs and no
+    /// settings chatter, returning what happened so the watchdog can log and report it.
+    /// </summary>
+    public async Task<AutoMemoryPassResult> RunAutomaticPassAsync()
+    {
+        if (IsBusy) return new AutoMemoryPassResult(false, false, 0, string.Empty);
+        _silentHotkeyRun = true;
+        try
+        {
+            await RefreshAsync();
+            var candidates = Items.Where(x => x.CanOptimize && x.MemoryBytes >= MinTrimBytes).ToArray();
+            await RunFreeUpRamPassAsync(candidates);
+            return new AutoMemoryPassResult(true, _lastPassNeedsAdmin, _lastFreedBytes, BuildShortSummary());
+        }
+        catch (Exception)
+        {
+            return new AutoMemoryPassResult(false, false, 0, string.Empty);
         }
         finally { _silentHotkeyRun = false; }
     }
@@ -426,6 +449,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
 
             var standby = await Task.Run(_standby.Purge);
             var fileCache = await Task.Run(_fileCache.Trim);
+            _lastPassNeedsAdmin = standby.RequiresAdministrator || fileCache.RequiresAdministrator;
 
             // Give Windows a moment to move the released pages before reading the counters again.
             await Task.Delay(900);
