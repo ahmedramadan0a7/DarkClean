@@ -1,3 +1,16 @@
+# DarkClean 1.0.2
+
+Five fixes from the first round of feedback, plus the About panel corrections.
+
+## What's new in 1.0.2
+
+- **Live gauges.** The CPU, RAM and GPU rings now refresh once a second instead of every five, the GPU no longer waits twenty seconds for its turn, and every sample runs on a worker thread so the window no longer stalls while the counters are read.
+- **Stronger memory optimization.** Free Up RAM now runs the whole pass a dedicated memory optimizer runs: trim the eligible working sets, purge the Windows standby list, trim the system file cache, then report what Windows itself shows before and after. Without administrator rights Windows refuses the two biggest steps, so DarkClean now says so and offers the elevated restart once.
+- **The tray numbers bring the window forward.** Clicking a CPU, RAM or GPU icon now hands the foreground to DarkClean instead of leaving the restored window behind the active one.
+- **The shortcut works from the tray.** Ctrl+Alt+A is registered on a window that belongs to the application rather than to the main window, so it keeps working with DarkClean hidden in the notification area. A combination another program already owns (error 1409) is retried for a minute instead of staying dead until the settings are saved again.
+- **Game Mode finds more games.** Games installed in Steam, Epic, GOG, Riot, Ubisoft, EA, Battle.net and Xbox library folders are listed even when they have no visible window, and a game running elevated is no longer dropped just because DarkClean cannot read it again.
+- **About panel.** The DarkClean logo renders again, and a new A7 Studio accounts block sits under the personal accounts.
+
 # DarkClean 1.0.1
 
 DarkClean is now published by A7 Studio, and the update downloads inside the app.
