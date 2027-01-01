@@ -1,3 +1,4 @@
+[Setup]
 ; Inno Setup script for DarkClean.
 ; Build it with: powershell -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1
 ; The script publishes the exe first, keeps the version below in step with DarkClean.csproj,
@@ -5,8 +6,6 @@
 ;
 ; Everything here is literal on purpose: no preprocessor variables and no inline preprocessor
 ; directives, so the required [Setup] values are read the same way by Inno Setup 6 and 7.
-
-[Setup]
 AppId={{6F1C7A24-9E3B-4B57-8C1D-2A9F5D3E7B14}
 AppName=DarkClean
 AppVersion=1.0.2
