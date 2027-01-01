@@ -53,6 +53,7 @@ public static class ChangelogCatalog
 
     private static readonly string[] English102 =
     {
+        "The CPU percentage now comes from the same Windows counter Task Manager reads, so turbo and throttling no longer make the two numbers disagree.",
         "The CPU, RAM and GPU gauges refresh every second on a worker thread, so the dashboard stays responsive while they update.",
         "Free Up RAM now trims working sets, purges the standby list and trims the system file cache in one pass, and reports what Windows itself shows before and after.",
         "Clicking a tray number brings the DarkClean window to the front instead of leaving it behind the active window.",
@@ -65,6 +66,7 @@ public static class ChangelogCatalog
 
     private static readonly string[] Arabic102 =
     {
+        "نسبة المعالج بقت من نفس العداد اللي Task Manager بيقرأ منه، فالتيربو والتهدئة مش هيخلوا الرقمين يختلفوا.",
         "مؤشرات المعالج والذاكرة وكارت الشاشة بتتحدث كل ثانية على خيط منفصل، فالواجهة بتفضل سريعة وهي بتتحدث.",
         "تحرير الذاكرة بقى بيعمل التلاتة في مرة واحدة: تقليل الأجزاء المقيمة، تفريغ قائمة Standby، وتقليم كاش ملفات النظام، وبيعرض أرقام Windows نفسه قبل وبعد.",
         "الضغط على أرقام شريط النظام بيرجّع نافذة DarkClean للمقدمة بدل ما تفضل ورا النافذة الشغالة.",

@@ -4,6 +4,7 @@ Five fixes from the first round of feedback, plus the About panel corrections.
 
 ## What's new in 1.0.2
 
+- **CPU number matches Task Manager.** The CPU figure now comes from the same Windows counter Task Manager reads, Processor Information(_Total)\% Processor Utility, which weighs processor time by the frequency the cores actually run at, so turbo and throttling no longer make the two disagree.
 - **Live gauges.** The CPU, RAM and GPU rings now refresh once a second instead of every five, the GPU no longer waits twenty seconds for its turn, and every sample runs on a worker thread so the window no longer stalls while the counters are read.
 - **Stronger memory optimization.** Free Up RAM now runs the whole pass a dedicated memory optimizer runs: trim the eligible working sets, purge the Windows standby list, trim the system file cache, then report what Windows itself shows before and after. Without administrator rights Windows refuses the two biggest steps, so DarkClean now says so and offers the elevated restart once.
 - **The tray numbers bring the window forward.** Clicking a CPU, RAM or GPU icon now hands the foreground to DarkClean instead of leaving the restored window behind the active one.
