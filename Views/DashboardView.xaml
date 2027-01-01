@@ -199,7 +199,7 @@
                                             </StackPanel>
                                             <TextBlock Text="{Binding FreeText}" HorizontalAlignment="Right" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                         </Grid>
-                                        <ProgressBar Value="{Binding UsedPercent}" Maximum="100" Height="6" Margin="0,8,0,6" />
+                                        <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,6" />
                                         <Grid>
                                             <TextBlock Text="{loc:Translate Key='free'}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
                                             <TextBlock Text="{Binding TotalText}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource TextMuted}" />

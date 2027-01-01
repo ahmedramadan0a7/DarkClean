@@ -32,6 +32,8 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{loc:Translate Key=TXT_062}" Style="{DynamicResource SectionLabel}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
@@ -41,7 +43,7 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Image Source="{Binding Icon}" Width="24" Height="24" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -50,6 +52,12 @@
                             Margin="10,0,8,0" />
                     <Button Grid.Column="3" Content="{loc:Translate Key=TXT_064}" Command="{Binding StopCommand}"
                             Style="{DynamicResource DangerButtonStyle}" />
+                    <Button Grid.Column="4" Content="{loc:Translate Key='Add game…'}" Command="{Binding AddGameCommand}"
+                            Style="{DynamicResource SecondaryButtonStyle}" Margin="10,0,8,0"
+                            ToolTip="{loc:Translate Key='Add a game installed outside the Steam, Epic and other library folders.'}" />
+                    <Button Grid.Column="5" Content="{loc:Translate Key='Remove'}" Command="{Binding RemoveGameCommand}"
+                            Style="{DynamicResource SecondaryButtonStyle}"
+                            ToolTip="{loc:Translate Key='Remove the game you added by hand from the list.'}" />
                 </Grid>
 
                 <WrapPanel Grid.Row="1" Margin="0,14,0,0" VerticalAlignment="Center">

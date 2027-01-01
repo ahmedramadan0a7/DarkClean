@@ -610,7 +610,114 @@ internal static class HardwareUsageReader
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 
+    private const uint PdhFmtDouble = 0x00000200;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PdhFmtCounterValue
+    {
+        public uint CStatus;
+        public double DoubleValue;
+    }
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern int PdhOpenQuery(string? dataSource, IntPtr userData, out IntPtr query);
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern int PdhAddEnglishCounter(IntPtr query, string fullCounterPath, IntPtr userData, out IntPtr counter);
+
+    [DllImport("pdh.dll")]
+    private static extern int PdhCollectQueryData(IntPtr query);
+
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)]
+    private static extern int PdhGetFormattedCounterValue(IntPtr counter, uint format, out uint type, out PdhFmtCounterValue value);
+
+    [DllImport("pdh.dll")]
+    private static extern int PdhCloseQuery(IntPtr query);
+
+    /// <summary>
+    /// The same number Task Manager shows. Task Manager reads Processor Information(_Total)
+    /// \% Processor Utility, which weighs processor time by the frequency the cores actually run
+    /// at, so it follows turbo and throttling. The GetSystemTimes maths below only counts time and
+    /// is kept as the fallback for systems where the counter set is unavailable.
+    /// </summary>
     public static double? ReadCpuPercent()
+    {
+        var utility = ReadProcessorUtility();
+        if (utility is double utilityValue) return utilityValue;
+        return ReadProcessorTimePercent();
+    }
+
+    private static readonly object PdhLock = new();
+    private static IntPtr _pdhQuery;
+    private static IntPtr _pdhCounter;
+    private static bool _pdhUnavailable;
+    private static double _pdhCachedValue;
+    private static DateTime _pdhCachedUtc = DateTime.MinValue;
+    // The formatted counter needs two collections with time between them, and both the dashboard
+    // and the tray ask for it, so one value is shared for most of a second.
+    private static readonly TimeSpan PdhCacheWindow = TimeSpan.FromMilliseconds(900);
+
+    private static double? ReadProcessorUtility()
+    {
+        lock (PdhLock)
+        {
+            if (_pdhUnavailable) return null;
+
+            if (_pdhCachedUtc != DateTime.MinValue && DateTime.UtcNow - _pdhCachedUtc < PdhCacheWindow)
+                return _pdhCachedValue;
+
+            try
+            {
+                if (_pdhQuery == IntPtr.Zero)
+                {
+                    if (PdhOpenQuery(null, IntPtr.Zero, out _pdhQuery) != 0)
+                    {
+                        _pdhUnavailable = true;
+                        return null;
+                    }
+
+                    // The English counter path works on every interface language, unlike the
+                    // localised names PdhAddCounter expects.
+                    if (PdhAddEnglishCounter(_pdhQuery, @"\Processor Information(_Total)\% Processor Utility", IntPtr.Zero, out _pdhCounter) != 0)
+                    {
+                        ResetPdhQuery();
+                        _pdhUnavailable = true;
+                        return null;
+                    }
+
+                    // The first collection only primes the counter; a rate needs two samples.
+                    _ = PdhCollectQueryData(_pdhQuery);
+                    return null;
+                }
+
+                if (PdhCollectQueryData(_pdhQuery) != 0)
+                {
+                    ResetPdhQuery();
+                    return null;
+                }
+
+                if (PdhGetFormattedCounterValue(_pdhCounter, PdhFmtDouble, out _, out var value) != 0) return null;
+                _pdhCachedValue = Math.Clamp(value.DoubleValue, 0d, 100d);
+                _pdhCachedUtc = DateTime.UtcNow;
+                return _pdhCachedValue;
+            }
+            catch (Exception)
+            {
+                ResetPdhQuery();
+                _pdhUnavailable = true;
+                return null;
+            }
+        }
+    }
+
+    private static void ResetPdhQuery()
+    {
+        if (_pdhQuery != IntPtr.Zero) _ = PdhCloseQuery(_pdhQuery);
+        _pdhQuery = IntPtr.Zero;
+        _pdhCounter = IntPtr.Zero;
+    }
+
+    private static double? ReadProcessorTimePercent()
     {
         lock (CpuLock)
         {
@@ -651,8 +758,9 @@ internal static class HardwareUsageReader
     private static DateTime _gpuCachedUtc = DateTime.MinValue;
     private static bool _gpuQueryRunning;
     // A WMI query for the GPU engine counters is the most expensive sample in the app,
-    // so every caller shares one result instead of each asking Windows again.
-    private const int GpuCacheSeconds = 10;
+    // so every caller shares one result instead of each asking Windows again. The window is short
+    // enough for the dashboard gauge to follow the GPU, which asks every other second.
+    private const int GpuCacheSeconds = 2;
 
     public static double? ReadGpuPercent()
     {

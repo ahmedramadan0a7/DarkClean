@@ -14,6 +14,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
     private readonly MemoryStatusService _memory;
     private readonly DialogService _dialogs;
     private readonly StandbyListService _standby;
+    private readonly SystemFileCacheService _fileCache = new();
     private readonly DispatcherTimer _timer;
     private MemoryStatusSnapshot _snapshot = new(0, 0, 0, 0);
     private bool _isBusy;
@@ -22,8 +23,11 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
     private string _operationSummary = string.Empty;
     private string _details = string.Empty;
     private long _lastFreedBytes;
-    // Trimming very small processes frees almost nothing but still costs page faults later.
-    private const long MinTrimBytes = 48L * 1024 * 1024;
+    private bool _elevationPromptShown;
+    private bool _lastPassNeedsAdmin;
+    // Trimming very small processes frees almost nothing but still costs page faults later,
+    // so the pass skips them; everything above this is trimmed.
+    private const long MinTrimBytes = 16L * 1024 * 1024;
 
     public MemoryOptimizerViewModel(ProcessMonitorService processes, MemoryStatusService memory, DialogService dialogs,
         StandbyListService standby)
@@ -195,14 +199,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
         {
             await RefreshAsync();
             var candidates = Items.Where(x => x.CanOptimize && x.MemoryBytes >= MinTrimBytes).ToArray();
-            if (candidates.Length == 0)
-            {
-                return LocalizationManager.Instance.IsArabic
-                    ? "مفيش تطبيقات خارجية مؤهلة للتحسين دلوقتي."
-                    : "Nothing eligible to optimize right now.";
-            }
-
-            await RunOptimizationAsync(candidates, isFreeUpRam: true);
+            await RunFreeUpRamPassAsync(candidates);
             return BuildShortSummary();
         }
         catch (Exception)
@@ -210,6 +207,28 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
             return LocalizationManager.Instance.IsArabic
                 ? "تعذر إكمال تحسين الذاكرة."
                 : "Memory optimization did not complete.";
+        }
+        finally { _silentHotkeyRun = false; }
+    }
+
+    /// <summary>
+    /// The pass the automatic watchdog runs: the same work as Free Up RAM, with no dialogs and no
+    /// settings chatter, returning what happened so the watchdog can log and report it.
+    /// </summary>
+    public async Task<AutoMemoryPassResult> RunAutomaticPassAsync()
+    {
+        if (IsBusy) return new AutoMemoryPassResult(false, false, 0, string.Empty);
+        _silentHotkeyRun = true;
+        try
+        {
+            await RefreshAsync();
+            var candidates = Items.Where(x => x.CanOptimize && x.MemoryBytes >= MinTrimBytes).ToArray();
+            await RunFreeUpRamPassAsync(candidates);
+            return new AutoMemoryPassResult(true, _lastPassNeedsAdmin, _lastFreedBytes, BuildShortSummary());
+        }
+        catch (Exception)
+        {
+            return new AutoMemoryPassResult(false, false, 0, string.Empty);
         }
         finally { _silentHotkeyRun = false; }
     }
@@ -324,6 +343,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
             // afterwards leaves the trimmed pages in standby so apps fault them back in cheaply
             // instead of reading them from disk.
             var standby = await Task.Run(_standby.Purge);
+            var fileCache = await Task.Run(_fileCache.Trim);
 
             var candidates = Items.Where(x => x.CanOptimize && x.MemoryBytes >= MinTrimBytes).ToArray();
             var results = await _processes.TrimWorkingSetsAsync(candidates.Select(x => x.Process).ToArray());
@@ -353,7 +373,10 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
                     : $"Working-set trim: {trimmed:N0} of {candidates.Length:N0} app(s) (about {HistoryEntry.FormatBytes(trimmedBytes)} released)",
                 (isArabic ? "قائمة Standby: " : "Standby list: ") + (standby.Success
                     ? (isArabic ? "تم تفريغها" : "purged")
-                    : (isArabic ? "لم تُفرَّغ — " : "not purged — ") + standby.Message)
+                    : (isArabic ? "لم تُفرَّغ — " : "not purged — ") + standby.Message),
+                (isArabic ? "كاش ملفات النظام: " : "System file cache: ") + (fileCache.Success
+                    ? (isArabic ? "تم تقليمه" : "trimmed")
+                    : (isArabic ? "لم يُقلَّم — " : "not trimmed — ") + fileCache.Message)
             };
             Details = string.Join(Environment.NewLine, steps);
             Status = isArabic
@@ -362,7 +385,7 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
 
             await RefreshAsyncAfterOperation();
 
-            if (standby.RequiresAdministrator && !_silentHotkeyRun)
+            if ((standby.RequiresAdministrator || fileCache.RequiresAdministrator) && !_silentHotkeyRun)
             {
                 var question = isArabic
                     ? "تفريغ قائمة Standby محتاج صلاحية مسؤول. تحب أعيد تشغيل DarkClean كمسؤول وأعمل التحسين الكامل؟"
@@ -394,14 +417,117 @@ public sealed class MemoryOptimizerViewModel : ObservableObject, IDisposable
         // Refresh process classification and memory figures immediately before the one-click action.
         await RefreshAsync();
         var candidates = Items.Where(x => x.CanOptimize && x.MemoryBytes >= MinTrimBytes).ToArray();
-        if (candidates.Length == 0)
-        {
-            _dialogs.Info(LocalizationManager.Instance.IsArabic ? "لا توجد تطبيقات مناسبة للتحسين" : "Nothing eligible to optimize",
-                LocalizationManager.Instance.IsArabic ? "لا توجد حاليًا تطبيقات خارجية تعمل في الخلفية ويمكن تحسينها. لا يشمل هذا الإجراء Windows أو الخدمات أو العمليات غير المعروفة أو المحمية." : "No eligible third-party background processes are currently available. Windows, service, unknown, and protected processes are never included.");
-            return;
-        }
+        await RunFreeUpRamPassAsync(candidates);
+    }
 
-        await RunOptimizationAsync(candidates, isFreeUpRam: true);
+    /// <summary>
+    /// The one-click pass used by the button and the global shortcut. It does what a dedicated
+    /// memory optimizer does, in the order that actually moves the figure Windows reports:
+    /// trim the eligible working sets, drop the standby page list, trim the system file cache,
+    /// then show what Windows itself reports before and after instead of an estimate.
+    /// Trimming alone barely moves "Available", because the released pages land on the standby
+    /// list, which is why the earlier version looked weaker than Wise Memory Optimizer.
+    /// </summary>
+    private async Task RunFreeUpRamPassAsync(MemoryProcessItemViewModel[] candidates)
+    {
+        var isArabic = LocalizationManager.Instance.IsArabic;
+        IsBusy = true;
+        OperationSummary = string.Empty;
+        Details = string.Empty;
+        Status = isArabic
+            ? "جارٍ تحرير الذاكرة: تقليل الأجزاء المقيمة، تفريغ قائمة Standby، وتقليم كاش ملفات النظام…"
+            : "Freeing RAM: trimming working sets, purging the standby list and trimming the system file cache…";
+        try
+        {
+            var before = _memory.GetSnapshot();
+
+            var results = new List<WorkingSetTrimResult>();
+            if (candidates.Length > 0)
+                results.AddRange(await _processes.TrimWorkingSetsAsync(candidates.Select(x => x.Process).ToArray()));
+            var trimmed = results.Count(result => result.Success);
+            var trimmedBytes = results.Where(result => result.Success).Sum(result => result.EstimatedBytesTrimmed);
+
+            var standby = await Task.Run(_standby.Purge);
+            var fileCache = await Task.Run(_fileCache.Trim);
+            _lastPassNeedsAdmin = standby.RequiresAdministrator || fileCache.RequiresAdministrator;
+
+            // Give Windows a moment to move the released pages before reading the counters again.
+            await Task.Delay(900);
+            var after = _memory.GetSnapshot();
+            _snapshot = after;
+            NotifyMemoryStatusChanged();
+
+            var freed = after.AvailablePhysicalBytes - before.AvailablePhysicalBytes;
+            _lastFreedBytes = freed;
+            var changeText = isArabic
+                ? (freed > 0 ? $"زاد المتاح {HistoryEntry.FormatBytes(Math.Abs(freed))}"
+                    : freed < 0 ? $"انخفض المتاح {HistoryEntry.FormatBytes(Math.Abs(freed))}" : "مفيش تغير ملحوظ في المتاح")
+                : (freed > 0 ? $"+{HistoryEntry.FormatBytes(Math.Abs(freed))} available"
+                    : freed < 0 ? $"-{HistoryEntry.FormatBytes(Math.Abs(freed))} available" : "no measurable change in available RAM");
+            OperationSummary = isArabic
+                ? $"قبل: مستخدم {before.UsedText} ({before.UsageText}) — بعد: مستخدم {after.UsedText} ({after.UsageText}). {changeText}."
+                : $"Before: {before.UsedText} used ({before.UsageText}) — after: {after.UsedText} used ({after.UsageText}). {changeText}.";
+
+            var steps = new List<string>
+            {
+                isArabic
+                    ? $"تقليل الأجزاء المقيمة: {trimmed:N0} من {candidates.Length:N0} تطبيقًا (انخفاض تقديري {HistoryEntry.FormatBytes(trimmedBytes)})"
+                    : $"Working-set trim: {trimmed:N0} of {candidates.Length:N0} app(s) (about {HistoryEntry.FormatBytes(trimmedBytes)} released)",
+                (isArabic ? "قائمة Standby: " : "Standby list: ") + (standby.Success
+                    ? (isArabic ? $"تم تفريغها ({before.CachedText} ← {after.CachedText})" : $"purged ({before.CachedText} → {after.CachedText})")
+                    : (isArabic ? "لم تُفرَّغ — " : "not purged — ") + standby.Message),
+                (isArabic ? "كاش ملفات النظام: " : "System file cache: ") + (fileCache.Success
+                    ? (isArabic ? "تم تقليمه" : "trimmed")
+                    : (isArabic ? "لم يُقلَّم — " : "not trimmed — ") + fileCache.Message)
+            };
+            Details = string.Join(Environment.NewLine, steps);
+            Status = isArabic
+                ? "انتهى تحرير الذاكرة. الأرقام دي من Windows نفسه بعد العملية، مش تقدير من البرنامج."
+                : "Free Up RAM finished. These figures come from Windows after the pass, not from an estimate.";
+
+            await RefreshAsyncAfterOperation();
+
+            if ((standby.RequiresAdministrator || fileCache.RequiresAdministrator) && !_silentHotkeyRun)
+                PromptForElevation(isArabic);
+        }
+        catch (Exception ex)
+        {
+            Status = isArabic ? "تعذر إكمال تحرير الذاكرة." : "Free Up RAM did not complete.";
+            if (!_silentHotkeyRun) _dialogs.Error(isArabic ? "خطأ في تحرير الذاكرة" : "Free Up RAM error", ex.Message);
+        }
+        finally { IsBusy = false; }
+    }
+
+    /// <summary>
+    /// Without administrator rights Windows refuses the standby purge and the file-cache trim,
+    /// which is where most of the released RAM comes from. Offer the elevated restart once per
+    /// session instead of quietly reporting a pass that could not run its two biggest steps.
+    /// </summary>
+    private void PromptForElevation(bool isArabic)
+    {
+        if (_elevationPromptShown) return;
+        _elevationPromptShown = true;
+        IsBusy = false;
+        var question = isArabic
+            ? "أكبر جزء من تحرير الذاكرة — تفريغ قائمة Standby وتقليم كاش ملفات النظام — محتاج صلاحية مسؤول. تحب أعيد تشغيل DarkClean كمسؤول؟"
+            : "The biggest part of freeing RAM (the standby purge and the system file cache trim) needs administrator rights. Restart DarkClean as Administrator?";
+        if (!_dialogs.Confirm(isArabic ? "مطلوب إذن المسؤول" : "Administrator permission required", question)) return;
+        if (ElevationHelper.TryRestartAsAdministrator())
+        {
+            if (Application.Current is App app) app.RequestShutdown();
+            else Application.Current.Shutdown();
+        }
+        else Status = isArabic ? "لم تتم إعادة التشغيل بصلاحية المسؤول." : "Administrator restart was not completed.";
+    }
+
+    private void NotifyMemoryStatusChanged()
+    {
+        OnPropertyChanged(nameof(TotalMemoryText));
+        OnPropertyChanged(nameof(UsedMemoryText));
+        OnPropertyChanged(nameof(AvailableMemoryText));
+        OnPropertyChanged(nameof(UsageText));
+        OnPropertyChanged(nameof(UsagePercent));
+        OnPropertyChanged(nameof(CachedMemoryText));
     }
 
     private async Task OptimizeSelectedAsync()

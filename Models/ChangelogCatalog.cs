@@ -12,6 +12,13 @@ public static class ChangelogCatalog
         {
             new()
             {
+                Version = "1.0.2",
+                Title = arabic ? "استجابة أسرع وتحسين ذاكرة أقوى" : "Snappier gauges and stronger memory optimization",
+                Date = arabic ? "يناير 2027" : "January 2027",
+                Highlights = arabic ? Arabic102 : English102
+            },
+            new()
+            {
                 Version = "1.0.1",
                 Title = arabic ? "هوية A7 Studio وتنزيل التحديث" : "A7 Studio branding and in-app updates",
                 Date = arabic ? "ديسمبر 2026" : "December 2026",
@@ -43,6 +50,34 @@ public static class ChangelogCatalog
     private static bool SameVersion(string left, string? right) =>
         !string.IsNullOrWhiteSpace(right) &&
         string.Equals(left.Trim().TrimStart('v', 'V'), right!.Trim().TrimStart('v', 'V'), StringComparison.OrdinalIgnoreCase);
+
+    private static readonly string[] English102 =
+    {
+        "Automatic memory optimization: pick a threshold in Settings and DarkClean runs the same pass by itself when usage stays high, with a cooldown, hysteresis and a log of every run.",
+        "The CPU percentage now comes from the same Windows counter Task Manager reads, so turbo and throttling no longer make the two numbers disagree.",
+        "The CPU, RAM and GPU gauges refresh every second on a worker thread, so the dashboard stays responsive while they update.",
+        "Free Up RAM now trims working sets, purges the standby list and trims the system file cache in one pass, and reports what Windows itself shows before and after.",
+        "Clicking a tray number brings the DarkClean window to the front instead of leaving it behind the active window.",
+        "The Ctrl+Alt+A shortcut is owned by the application rather than the window, so it works with DarkClean in the tray, and it retries when another program holds the combination.",
+        "Game Mode lists games installed in Steam, Epic, GOG, Riot and similar libraries even when they have no visible window.",
+        "Game Mode has an Add game… button for titles installed outside the Steam, Epic and other library folders; the choice is remembered and a game that is not running stays listed so it can be removed.",
+        "The DarkClean logo renders again in the About panel.",
+        "New A7 Studio accounts block on the About panel, next to the personal accounts."
+    };
+
+    private static readonly string[] Arabic102 =
+    {
+        "تحسين ذاكرة تلقائي: اختار حد من الإعدادات وDarkClean بيعمل نفس التحسين لوحده لما الاستخدام يفضل عالي، مع فترة انتظار وسجل لكل مرة.",
+        "نسبة المعالج بقت من نفس العداد اللي Task Manager بيقرأ منه، فالتيربو والتهدئة مش هيخلوا الرقمين يختلفوا.",
+        "مؤشرات المعالج والذاكرة وكارت الشاشة بتتحدث كل ثانية على خيط منفصل، فالواجهة بتفضل سريعة وهي بتتحدث.",
+        "تحرير الذاكرة بقى بيعمل التلاتة في مرة واحدة: تقليل الأجزاء المقيمة، تفريغ قائمة Standby، وتقليم كاش ملفات النظام، وبيعرض أرقام Windows نفسه قبل وبعد.",
+        "الضغط على أرقام شريط النظام بيرجّع نافذة DarkClean للمقدمة بدل ما تفضل ورا النافذة الشغالة.",
+        "اختصار Ctrl+Alt+A بقى ملك البرنامج مش النافذة، فبيشتغل وانت في شريط النظام، وبيعيد المحاولة لو برنامج تاني واخد نفس الاختصار.",
+        "وضع اللعب بيعرض الألعاب المثبتة في مكتبات Steam وEpic وGOG وRiot وغيرها حتى لو ملهاش نافذة ظاهرة.",
+        "وضع اللعب فيه زر «أضف لعبة…» للألعاب المتثبتة برة مجلدات Steam وEpic وغيرها؛ الاختيار بيتحفظ، واللعبة اللي مش شغالة بتفضل في القائمة عشان تقدر تشيلها.",
+        "لوجو DarkClean رجع يظهر في صفحة «عن DarkClean».",
+        "قسم جديد لحسابات A7 Studio في صفحة «عن DarkClean» جنب الحسابات الشخصية."
+    };
 
     private static readonly string[] English101 =
     {

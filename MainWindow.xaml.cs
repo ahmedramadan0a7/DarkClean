@@ -9,14 +9,13 @@ namespace DarkClean;
 
 public partial class MainWindow : Window
 {
-    private const int WmHotkey = 0x0312;
     private const int WmSettingChange = 0x001A;
-    private const int RamHotkeyId = 0xDCA1;
-    private const uint ModNoRepeat = 0x4000;
+    private const int SwShow = 5;
+    private const int SwRestore = 9;
     private HwndSource? _windowSource;
-    private bool _ramHotkeyRegistered;
     private readonly MainViewModel _viewModel;
     private readonly TrayMonitorService _trayMonitor;
+    private readonly GlobalHotkeyService _hotkey;
     private bool _allowExit;
 
     public MainWindow()
@@ -30,6 +29,11 @@ public partial class MainWindow : Window
             RestoreFromTray,
             ExitFromTray,
             Dispatcher);
+
+        // The RAM shortcut belongs to the application, not to this window, so it keeps working
+        // while DarkClean sits in the notification area with no window on screen.
+        _hotkey = new GlobalHotkeyService(() => _ = RunHotkeyFreeUpRamAsync(), Dispatcher);
+        _hotkey.RegistrationChanged += OnHotkeyRegistrationChanged;
 
         SourceInitialized += OnSourceInitialized;
         Loaded += (_, _) => ThemeService.ApplyWindowChrome(this);
@@ -59,42 +63,26 @@ public partial class MainWindow : Window
         _windowSource = HwndSource.FromHwnd(handle);
         _windowSource?.AddHook(WindowProc);
         ThemeService.ApplyWindowChrome(this);
-        RegisterRamHotkey();
+        ApplyRamHotkey();
     }
 
     private void OnHotkeySettingsSaved(object? sender, EventArgs e)
     {
-        RegisterRamHotkey();
+        ApplyRamHotkey();
         _trayMonitor.RefreshIcons();
     }
-    private void OnHotkeyCaptureStarted(object? sender, EventArgs e) => UnregisterRamHotkey();
-    private void OnHotkeyCaptureEnded(object? sender, EventArgs e) => RegisterRamHotkey();
 
-    private void UnregisterRamHotkey()
+    private void OnHotkeyCaptureStarted(object? sender, EventArgs e) => _hotkey.Suspend();
+    private void OnHotkeyCaptureEnded(object? sender, EventArgs e) => _hotkey.Resume();
+
+    private void ApplyRamHotkey()
     {
-        if (_windowSource is null || !_ramHotkeyRegistered) return;
-        _ = UnregisterHotKey(_windowSource.Handle, RamHotkeyId);
-        _ramHotkeyRegistered = false;
-    }
-
-    private void RegisterRamHotkey()
-    {
-        if (_windowSource is null) return;
-        UnregisterRamHotkey();
-
         var preferences = _viewModel.Preferences;
-        if (!preferences.RamHotkeyEnabled)
-        {
-            _viewModel.Settings.SetHotkeyRegistrationStatus(false, false);
-            return;
-        }
-
-        var registered = RegisterHotKey(_windowSource.Handle, RamHotkeyId,
-            preferences.RamHotkeyModifiers | ModNoRepeat, preferences.RamHotkeyKey);
-        var error = registered ? 0 : Marshal.GetLastWin32Error();
-        _ramHotkeyRegistered = registered;
-        _viewModel.Settings.SetHotkeyRegistrationStatus(true, registered, error);
+        _hotkey.Apply(preferences.RamHotkeyEnabled, preferences.RamHotkeyModifiers, preferences.RamHotkeyKey);
     }
+
+    private void OnHotkeyRegistrationChanged(bool registered, int errorCode) =>
+        _viewModel.Settings.SetHotkeyRegistrationStatus(_viewModel.Preferences.RamHotkeyEnabled, registered, errorCode);
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -106,15 +94,6 @@ public partial class MainWindow : Window
                 handled = true;
                 Dispatcher.BeginInvoke(new Action(ThemeService.Refresh));
             }
-            return IntPtr.Zero;
-        }
-
-        if (message == WmHotkey && wParam.ToInt32() == RamHotkeyId)
-        {
-            handled = true;
-            // The shortcut is a background action: it must never pull the window onto the screen.
-            _ = RunHotkeyFreeUpRamAsync();
-            return IntPtr.Zero;
         }
         return IntPtr.Zero;
     }
@@ -170,11 +149,49 @@ public partial class MainWindow : Window
         if (!IsVisible) Show();
         _viewModel.ResumeLiveRefresh();
         ShowInTaskbar = true;
-        WindowState = WindowState.Normal;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        BringToForeground();
+    }
+
+    /// <summary>
+    /// Windows only lets a process take the foreground when it owns the foreground window or
+    /// received the last input event. A click on a notification-area icon gives DarkClean neither,
+    /// so Show() and Activate() alone leave the restored window behind whatever is on screen.
+    /// Attaching to the foreground thread for the duration of the call is the documented way to
+    /// hand the foreground over from a tray click.
+    /// </summary>
+    private void BringToForeground()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+
+        _ = ShowWindow(handle, IsIconic(handle) ? SwRestore : SwShow);
+
+        var foreground = GetForegroundWindow();
+        var foregroundThread = foreground == IntPtr.Zero ? 0 : GetWindowThreadProcessId(foreground, out _);
+        var currentThread = GetCurrentThreadId();
+        var attached = foregroundThread != 0 && foregroundThread != currentThread
+            && AttachThreadInput(foregroundThread, currentThread, true);
+        try
+        {
+            _ = BringWindowToTop(handle);
+            _ = SetForegroundWindow(handle);
+        }
+        finally
+        {
+            if (attached) _ = AttachThreadInput(foregroundThread, currentThread, false);
+        }
+
         Activate();
-        Topmost = true;
-        Topmost = false;
         Focus();
+
+        // Last resort for the rare case Windows still refuses the handover.
+        if (GetForegroundWindow() != handle)
+        {
+            Topmost = true;
+            Topmost = false;
+            Activate();
+        }
     }
 
     private void ExitFromTray()
@@ -184,14 +201,6 @@ public partial class MainWindow : Window
         Close();
     }
 
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint virtualKey);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-
     private void OnClosed(object? sender, EventArgs e)
     {
         Application.Current.SessionEnding -= OnSessionEnding;
@@ -199,12 +208,39 @@ public partial class MainWindow : Window
         _viewModel.Settings.HotkeySettingsSaved -= OnHotkeySettingsSaved;
         _viewModel.Settings.HotkeyCaptureStarted -= OnHotkeyCaptureStarted;
         _viewModel.Settings.HotkeyCaptureEnded -= OnHotkeyCaptureEnded;
-        if (_windowSource is not null)
-        {
-            _windowSource.RemoveHook(WindowProc);
-            if (_ramHotkeyRegistered) _ = UnregisterHotKey(_windowSource.Handle, RamHotkeyId);
-        }
+        _hotkey.RegistrationChanged -= OnHotkeyRegistrationChanged;
+        _hotkey.Dispose();
+        if (_windowSource is not null) _windowSource.RemoveHook(WindowProc);
         _trayMonitor.Dispose();
         _viewModel.Dispose();
     }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AttachThreadInput(uint attach, uint attachTo, bool attachFlag);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool BringWindowToTop(IntPtr window);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShowWindow(IntPtr window, int command);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(IntPtr window);
 }

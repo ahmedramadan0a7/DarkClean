@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using DarkClean.Helpers;
+using DarkClean.Models;
 using DarkClean.Services;
 
 namespace DarkClean.ViewModels;
@@ -10,6 +11,7 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
 {
     private readonly GameModeService _service;
     private readonly DialogService _dialogs;
+    private readonly AppSettingsService _settings;
     private readonly SynchronizationContext? _uiContext;
     private bool _isWorking;
     private bool _isActive;
@@ -22,17 +24,20 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
         ? "اختر اللعبة وحدد ما تريد تحسينه قبل بدء وضع اللعب."
         : "Select a game and choose which optimizations to apply.";
 
-    public GameModeViewModel(GameModeService service, DialogService dialogs)
+    public GameModeViewModel(GameModeService service, DialogService dialogs, AppSettingsService settings)
     {
         _service = service;
         _dialogs = dialogs;
+        _settings = settings;
         _uiContext = SynchronizationContext.Current;
         _service.SessionEnded += OnSessionEnded;
         Games = new ObservableCollection<GameModeItemViewModel>();
         BackgroundApps = new ObservableCollection<GameModeItemViewModel>();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => !IsWorking && !IsActive);
-        StartCommand = new AsyncRelayCommand(StartAsync, () => !IsWorking && !IsActive && SelectedGame is not null);
+        StartCommand = new AsyncRelayCommand(StartAsync, () => !IsWorking && !IsActive && SelectedGame is { IsAvailable: true });
         StopCommand = new RelayCommand(_ => Stop(), _ => IsActive && !IsWorking);
+        AddGameCommand = new RelayCommand(_ => AddGame(), _ => !IsWorking && !IsActive);
+        RemoveGameCommand = new RelayCommand(_ => RemoveGame(), _ => !IsWorking && !IsActive && SelectedGame is { IsManual: true });
         OpenWindowsSettingsCommand = new RelayCommand(_ => OpenWindowsSettings());
         OpenGraphicsSettingsCommand = new RelayCommand(_ => OpenGraphicsSettings());
         _ = RefreshAsync();
@@ -49,6 +54,11 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
             if (!SetProperty(ref _selectedGame, value)) return;
             foreach (var app in BackgroundApps) app.IsSelectedGame = value is not null && app.ProcessId == value.ProcessId;
             StartCommand.RaiseCanExecuteChanged();
+            RemoveGameCommand.RaiseCanExecuteChanged();
+            if (value is { IsAvailable: false })
+                Status = LocalizationManager.Instance.IsArabic
+                    ? "اللعبة دي مش شغالة دلوقتي. شغّلها الأول واضغط «تحديث قائمة التطبيقات»."
+                    : "That game is not running right now. Start it, then refresh the apps list.";
         }
     }
 
@@ -66,6 +76,8 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
     public RelayCommand StopCommand { get; }
     public RelayCommand OpenWindowsSettingsCommand { get; }
     public RelayCommand OpenGraphicsSettingsCommand { get; }
+    public RelayCommand AddGameCommand { get; }
+    public RelayCommand RemoveGameCommand { get; }
 
     public async Task RefreshAsync()
     {
@@ -74,17 +86,44 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
         try
         {
             var rows = await _service.GetVisibleThirdPartyAppsAsync();
+
+            // Hand-added games are merged with the detected ones, so a game installed outside every
+            // known library folder still has a place in the list.
+            var manual = _settings.Current.ManualGames
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var manualSet = new HashSet<string>(manual, StringComparer.OrdinalIgnoreCase);
+            var covered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
             Games.Clear();
             BackgroundApps.Clear();
             foreach (var process in rows)
             {
-                Games.Add(new GameModeItemViewModel(process));
-                BackgroundApps.Add(new GameModeItemViewModel(process));
+                var isManual = manualSet.Contains(process.ExecutablePath);
+                if (isManual) covered.Add(process.ExecutablePath);
+                Games.Add(new GameModeItemViewModel(process, isManual));
+                BackgroundApps.Add(new GameModeItemViewModel(process, isManual));
+            }
+
+            // A hand-added game keeps its row even when it is not running or its file was moved,
+            // so it can be seen and removed instead of silently disappearing.
+            foreach (var path in manual)
+            {
+                if (covered.Contains(path)) continue;
+                var name = Path.GetFileNameWithoutExtension(path);
+                Games.Add(new GameModeItemViewModel(new ProcessInfo
+                {
+                    ProcessId = 0,
+                    Name = string.IsNullOrWhiteSpace(name) ? path : name,
+                    ExecutablePath = path,
+                    Classification = ProcessClassification.ThirdParty
+                }, isManual: true, isAvailable: false));
             }
             SelectedGame = null;
             Status = LocalizationManager.Instance.IsArabic
-                ? $"تم العثور على {Games.Count:N0} تطبيقًا خارجيًا موثوقًا وله نافذة ظاهرة. تم استبعاد خدمات النظام والعمليات غير المعروفة وبرامج الحماية المعروفة."
-                : $"Found {Games.Count} verified third-party windowed apps. Windows services, unknown processes and recognized security products are excluded.";
+                ? $"تم العثور على {Games.Count:N0} تطبيقًا خارجيًا. الألعاب المثبتة في مكتبات Steam وEpic وغيرها بتظهر حتى لو ملهاش نافذة ظاهرة. ولو اللعبة شغالة بصلاحية مسؤول، شغّل DarkClean كمسؤول عشان تظهر في القائمة. تم استبعاد خدمات النظام والعمليات غير المعروفة وبرامج الحماية المعروفة."
+                : $"Found {Games.Count:N0} third-party apps. Games installed in Steam, Epic and similar libraries are listed even without a visible window. If a game runs as administrator, start DarkClean as administrator so it can appear here. Windows services, unknown processes and recognized security products are excluded.";
         }
         catch (Exception ex)
         {
@@ -170,6 +209,36 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
         else Application.Current?.Dispatcher.BeginInvoke((Action)UpdateUi);
     }
 
+    /// <summary>Lets the user point at a game executable the automatic detection cannot find.</summary>
+    private void AddGame()
+    {
+        var isArabic = LocalizationManager.Instance.IsArabic;
+        try
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = isArabic ? "اختار ملف اللعبة" : "Choose the game executable",
+                Filter = isArabic ? "ملفات التشغيل (*.exe)|*.exe" : "Applications (*.exe)|*.exe",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (dialog.ShowDialog() != true) return;
+            _settings.AddManualGame(dialog.FileName);
+            _ = RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            Status = (isArabic ? "تعذر إضافة اللعبة: " : "Could not add the game: ") + ex.Message;
+        }
+    }
+
+    private void RemoveGame()
+    {
+        if (SelectedGame is not { IsManual: true } selected) return;
+        _settings.RemoveManualGame(selected.ExecutablePath);
+        _ = RefreshAsync();
+    }
+
     private void OpenWindowsSettings()
     {
         try { Process.Start(new ProcessStartInfo("ms-settings:gaming-gamemode") { UseShellExecute = true }); }
@@ -214,5 +283,7 @@ public sealed class GameModeViewModel : ObservableObject, IDisposable
         RefreshCommand.RaiseCanExecuteChanged();
         StartCommand.RaiseCanExecuteChanged();
         StopCommand.RaiseCanExecuteChanged();
+        AddGameCommand.RaiseCanExecuteChanged();
+        RemoveGameCommand.RaiseCanExecuteChanged();
     }
 }

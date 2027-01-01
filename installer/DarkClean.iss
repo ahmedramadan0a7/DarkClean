@@ -1,35 +1,29 @@
+[Setup]
 ; Inno Setup script for DarkClean.
 ; Build it with: powershell -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1
-; The script publishes the exe first, then compiles this file.
-
-#ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
-#endif
-
-#define MyAppName "DarkClean"
-#define MyAppPublisher "A7 Studio"
-#define MyAppUrl "https://github.com/ahmedramadan0a7/DarkClean"
-#define MyAppExeName "DarkClean.exe"
-
-[Setup]
+; The script publishes the exe first, keeps the version below in step with DarkClean.csproj,
+; and then compiles this file.
+;
+; Everything here is literal on purpose: no preprocessor variables and no inline preprocessor
+; directives, so the required [Setup] values are read the same way by Inno Setup 6 and 7.
 AppId={{6F1C7A24-9E3B-4B57-8C1D-2A9F5D3E7B14}
-AppName={#MyAppName}
-AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher={#MyAppPublisher}
-AppPublisherURL={#MyAppUrl}
-AppSupportURL={#MyAppUrl}
-AppUpdatesURL={#MyAppUrl}
-AppCopyright=Copyright (C) 2026 {#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\{#MyAppName}
-DefaultGroupName={#MyAppName}
+AppName=DarkClean
+AppVersion=1.0.2
+AppVerName=DarkClean 1.0.2
+AppPublisher=A7 Studio
+AppPublisherURL=https://github.com/ahmedramadan0a7/DarkClean
+AppSupportURL=https://github.com/ahmedramadan0a7/DarkClean
+AppUpdatesURL=https://github.com/ahmedramadan0a7/DarkClean
+AppCopyright=Copyright (C) 2026 A7 Studio
+DefaultDirName={localappdata}\Programs\DarkClean
+DefaultGroupName=DarkClean
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\artifacts
-OutputBaseFilename=DarkClean-Setup-{#MyAppVersion}
+OutputBaseFilename=DarkClean-Setup-1.0.2
 SetupIconFile=..\Assets\DarkClean.ico
-UninstallDisplayIcon={app}\{#MyAppExeName}
-UninstallDisplayName={#MyAppName}
+UninstallDisplayIcon={app}\DarkClean.exe
+UninstallDisplayName=DarkClean
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -48,15 +42,15 @@ Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\artifacts\win-x64\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\artifacts\win-x64\DarkClean.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\DarkClean"; Filename: "{app}\DarkClean.exe"
+Name: "{group}\{cm:UninstallProgram,DarkClean}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\DarkClean"; Filename: "{app}\DarkClean.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DarkClean.exe"; Description: "{cm:LaunchProgram,DarkClean}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

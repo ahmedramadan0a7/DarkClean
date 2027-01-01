@@ -29,9 +29,26 @@ if (-not $iscc) {
     throw 'Inno Setup was not found (looked for Inno Setup 7 and 6). Install it from https://jrsoftware.org/isdl.php, then run this script again.'
 }
 
+# The .iss keeps literal values on purpose (no ISPP #define, which Inno Setup 7 stopped resolving
+# the way it used to), so the version is written into a resolved copy next to it before compiling.
+# The copy sits in the same folder, so every relative path in the script keeps working.
+$resolved = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\installer\DarkClean.resolved.iss'))
+$content = Get-Content -LiteralPath $iss -Raw
+$content = [regex]::Replace($content, '(?m)^AppVersion=.*$', "AppVersion=$version")
+$content = [regex]::Replace($content, '(?m)^AppVerName=.*$', "AppVerName=DarkClean $version")
+$content = [regex]::Replace($content, '(?m)^OutputBaseFilename=.*$', "OutputBaseFilename=DarkClean-Setup-$version")
+# Inno Setup reads an LF-only script as a single line, so the resolved copy is written with CRLF.
+$content = [regex]::Replace($content, "\r?\n", "`r`n")
+[System.IO.File]::WriteAllText($resolved, $content, (New-Object System.Text.UTF8Encoding($false)))
+
 Write-Host "Building installer for version $version..." -ForegroundColor Cyan
-& $iscc "/DMyAppVersion=$version" $iss
-if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+try {
+    & $iscc $resolved
+    if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+}
+finally {
+    if (Test-Path $resolved) { Remove-Item $resolved -Force }
+}
 
 $setup = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\artifacts\DarkClean-Setup-$version.exe"))
 if (-not (Test-Path $setup)) { throw "Setup was not created at $setup." }
