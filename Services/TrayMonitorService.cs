@@ -651,8 +651,9 @@ internal static class HardwareUsageReader
     private static DateTime _gpuCachedUtc = DateTime.MinValue;
     private static bool _gpuQueryRunning;
     // A WMI query for the GPU engine counters is the most expensive sample in the app,
-    // so every caller shares one result instead of each asking Windows again.
-    private const int GpuCacheSeconds = 10;
+    // so every caller shares one result instead of each asking Windows again. The window is short
+    // enough for the dashboard gauge to follow the GPU, which asks every other second.
+    private const int GpuCacheSeconds = 2;
 
     public static double? ReadGpuPercent()
     {

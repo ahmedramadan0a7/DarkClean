@@ -26,6 +26,9 @@ public sealed class DashboardViewModel : ObservableObject, IDisposable
     private string _uploadText = "--";
     private bool _gpuAvailable = true;
     private int _gpuTick;
+    private int _sampleInFlight;
+    // A GPU sample is a WMI query, so it is asked for every other tick instead of every tick.
+    private const int GpuSampleEveryTicks = 2;
 
     public DashboardViewModel(CleanupService cleanup, ProcessMonitorService processes, SystemInfoService systemInfo, HistoryService history)
     {
@@ -35,9 +38,9 @@ public sealed class DashboardViewModel : ObservableObject, IDisposable
         _history = history;
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => !IsRefreshing);
         // Only ticks while the dashboard is the page on screen; a hidden page must not burn CPU.
-        _liveTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(5) };
+        _liveTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         _liveTimer.Tick += OnLiveTick;
-        UpdateHardwareMetrics();
+        RequestSample();
         UpdateNetworkMetrics();
     }
 
@@ -78,7 +81,7 @@ public sealed class DashboardViewModel : ObservableObject, IDisposable
     {
         if (_liveTimer.IsEnabled) return;
         _liveTimer.Start();
-        UpdateHardwareMetrics();
+        RequestSample();
         UpdateNetworkMetrics();
     }
 
@@ -86,48 +89,85 @@ public sealed class DashboardViewModel : ObservableObject, IDisposable
 
     private void OnLiveTick(object? sender, EventArgs e)
     {
-        UpdateHardwareMetrics();
+        RequestSample();
         UpdateNetworkMetrics();
     }
 
-    private void UpdateHardwareMetrics()
+    /// <summary>
+    /// Samples the counters on a worker thread so the gauges move once a second without ever
+    /// blocking the interface thread; the previous version read them synchronously from the
+    /// dispatcher timer, and the WMI GPU query froze the window while it ran.
+    /// </summary>
+    private void RequestSample()
     {
-        try
+        if (_disposed || Interlocked.CompareExchange(ref _sampleInFlight, 1, 0) != 0) return;
+
+        var readGpu = ++_gpuTick % GpuSampleEveryTicks == 0;
+        _ = Task.Run(() =>
         {
-            var cpu = HardwareUsageReader.ReadCpuPercent();
-            if (cpu is double cpuValue)
+            double? cpu = null;
+            double? ram = null;
+            double? gpu = null;
+            try
             {
-                CpuPercent = cpuValue;
-                CpuUsageText = $"{Math.Round(cpuValue):0}%";
+                cpu = HardwareUsageReader.ReadCpuPercent();
+                ram = HardwareUsageReader.ReadRamPercent();
+                if (readGpu) gpu = HardwareUsageReader.ReadGpuPercent();
+            }
+            catch (Exception)
+            {
+                // Live hardware counters can be unavailable; the dashboard keeps its last values.
             }
 
-            var ram = HardwareUsageReader.ReadRamPercent();
-            if (ram is double ramValue)
+            try
             {
-                RamPercent = ramValue;
-                RamUsageText = $"{Math.Round(ramValue):0}%";
+                var dispatcher = _liveTimer.Dispatcher;
+                if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
+                {
+                    Interlocked.Exchange(ref _sampleInFlight, 0);
+                    return;
+                }
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    Interlocked.Exchange(ref _sampleInFlight, 0);
+                    ApplyHardwareMetrics(cpu, ram, gpu, readGpu);
+                }));
             }
+            catch (Exception)
+            {
+                Interlocked.Exchange(ref _sampleInFlight, 0);
+            }
+        });
+    }
 
-            // GPU counters come from WMI and are comparatively expensive, so they refresh every fourth tick.
-            _gpuTick++;
-            if (_gpuTick % 4 != 0) return;
+    private void ApplyHardwareMetrics(double? cpu, double? ram, double? gpu, bool gpuRequested)
+    {
+        if (_disposed) return;
 
-            var gpu = HardwareUsageReader.ReadGpuPercent();
-            if (gpu is double gpuValue)
-            {
-                GpuAvailable = true;
-                GpuPercent = gpuValue;
-                GpuUsageText = $"{Math.Round(gpuValue):0}%";
-            }
-            else
-            {
-                GpuAvailable = false;
-                GpuUsageText = LocalizationManager.Instance.IsArabic ? "غير متاح" : "--";
-            }
+        if (cpu is double cpuValue)
+        {
+            CpuPercent = cpuValue;
+            CpuUsageText = $"{Math.Round(cpuValue):0}%";
         }
-        catch (Exception)
+
+        if (ram is double ramValue)
         {
-            // Live hardware counters can be unavailable; the dashboard keeps its last values.
+            RamPercent = ramValue;
+            RamUsageText = $"{Math.Round(ramValue):0}%";
+        }
+
+        if (!gpuRequested) return;
+
+        if (gpu is double gpuValue)
+        {
+            GpuAvailable = true;
+            GpuPercent = gpuValue;
+            GpuUsageText = $"{Math.Round(gpuValue):0}%";
+        }
+        else
+        {
+            GpuAvailable = false;
+            GpuUsageText = LocalizationManager.Instance.IsArabic ? "غير متاح" : "--";
         }
     }
 
@@ -210,7 +250,7 @@ public sealed class DashboardViewModel : ObservableObject, IDisposable
     {
         // Re-scan formatted summary text so dates and empty-state labels are refreshed in the chosen language.
         _ = RefreshAsync();
-        UpdateHardwareMetrics();
+        RequestSample();
     }
 
     private void NotifySnapshot()
