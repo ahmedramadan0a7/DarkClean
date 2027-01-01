@@ -11,8 +11,10 @@ public sealed record UpdateCheckResult(
     string? Error);
 
 /// <summary>
-/// Asks a small JSON manifest whether a newer DarkClean build exists.
-/// Manifest shape:
+/// Asks GitHub whether a newer DarkClean build exists.
+/// The published release is read first, so a release is visible the moment it is published; the
+/// version.json manifest is the fallback for when the API cannot be reached, is rate limited, or
+/// carries no package. Manifest shape:
 /// { "version": "1.0.1", "download_url": "https://.../DarkClean-1.0.1.zip", "notes": ["...", "..."] }
 /// </summary>
 public sealed class UpdateService
@@ -21,11 +23,32 @@ public sealed class UpdateService
     public const string DefaultManifestUrl =
         "https://raw.githubusercontent.com/ahmedramadan0a7/DarkClean/main/version.json";
 
-    private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private readonly string _manifestUrl;
+    private const string DefaultReleasesApiUrl =
+        "https://api.github.com/repos/ahmedramadan0a7/DarkClean/releases/latest";
 
-    public UpdateService(string? manifestUrl = null) =>
+    private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+    // The releases API rejects a request without a user agent and wants its own media type.
+    private static readonly HttpClient ApiClient = CreateApiClient();
+    private readonly string _manifestUrl;
+    private readonly string? _releasesApiUrl;
+
+    public UpdateService(string? manifestUrl = null)
+    {
         _manifestUrl = string.IsNullOrWhiteSpace(manifestUrl) ? DefaultManifestUrl : manifestUrl.Trim();
+        // A custom manifest means a different feed, so the GitHub API is only used for the built-in one.
+        _releasesApiUrl = string.Equals(_manifestUrl, DefaultManifestUrl, StringComparison.OrdinalIgnoreCase)
+            ? DefaultReleasesApiUrl
+            : null;
+    }
+
+    private static HttpClient CreateApiClient()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("DarkClean-Updater");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        return client;
+    }
 
     public static Version CurrentVersion { get; } = ReadCurrentVersion();
 
@@ -70,6 +93,95 @@ public sealed class UpdateService
     }
 
     public async Task<UpdateCheckResult> CheckAsync(CancellationToken token = default)
+    {
+        if (_releasesApiUrl is not null)
+        {
+            var published = await CheckPublishedReleaseAsync(token);
+            if (published is not null) return published;
+        }
+
+        return await CheckManifestAsync(token);
+    }
+
+    /// <summary>
+    /// Reads the latest published release. Returns null when the answer should come from the
+    /// manifest instead: no API for this feed, the request failed, a draft or pre-release came
+    /// back, or the release carries no zip to download.
+    /// </summary>
+    private async Task<UpdateCheckResult?> CheckPublishedReleaseAsync(CancellationToken token)
+    {
+        var apiUrl = _releasesApiUrl;
+        if (apiUrl is null) return null;
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, apiUrl);
+            request.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
+            using var response = await ApiClient.SendAsync(request, token);
+            if (!response.IsSuccessStatusCode) return null;
+
+            var json = await response.Content.ReadAsStringAsync(token);
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+
+            if (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) return null;
+            if (root.TryGetProperty("prerelease", out var prerelease) && prerelease.ValueKind == JsonValueKind.True) return null;
+
+            var tag = GetString(root, "tag_name");
+            var download = FindReleasePackage(root);
+            if (string.IsNullOrWhiteSpace(tag) || string.IsNullOrWhiteSpace(download)) return null;
+
+            return new UpdateCheckResult(true, tag, download, ReadReleaseBody(GetString(root, "body")), null);
+        }
+        catch (Exception)
+        {
+            // Any problem here only means the manifest gets the question instead.
+            return null;
+        }
+    }
+
+    /// <summary>The portable win-x64 zip, or the first zip the release carries.</summary>
+    private static string? FindReleasePackage(JsonElement root)
+    {
+        if (!root.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+
+        string? anyZip = null;
+        foreach (var asset in assets.EnumerateArray())
+        {
+            var name = GetString(asset, "name") ?? string.Empty;
+            var url = GetString(asset, "browser_download_url");
+            if (string.IsNullOrWhiteSpace(url)) continue;
+            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+            if (name.Contains("win-x64", StringComparison.OrdinalIgnoreCase)) return url;
+            anyZip ??= url;
+        }
+
+        return anyZip;
+    }
+
+    /// <summary>Keeps the bullet lines of the release body and drops the markdown markers.</summary>
+    private static IReadOnlyList<string> ReadReleaseBody(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return Array.Empty<string>();
+
+        var lines = new List<string>();
+        foreach (var raw in body.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length < 3) continue;
+            if (line.StartsWith("#", StringComparison.Ordinal)) continue;
+            if (!line.StartsWith("- ", StringComparison.Ordinal) && !line.StartsWith("* ", StringComparison.Ordinal)) continue;
+
+            var text = line[2..].Replace("**", string.Empty).Trim();
+            if (text.Length == 0) continue;
+            lines.Add(text);
+            if (lines.Count == 12) break;
+        }
+
+        return lines;
+    }
+
+    private async Task<UpdateCheckResult> CheckManifestAsync(CancellationToken token)
     {
         try
         {
