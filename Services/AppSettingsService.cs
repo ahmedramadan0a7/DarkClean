@@ -24,6 +24,9 @@ public sealed class AppSettingsService
         }
         catch { _preferences = new AppPreferences(); }
 
+        // A settings file written by an older build has no game list yet.
+        _preferences.ManualGames ??= new List<string>();
+
         // Older builds stored a fixed Dark/Light choice because following Windows did not exist yet.
         // Move those settings over once so the interface starts matching the system light/dark mode.
         if (!_preferences.ThemeFollowsSystemMigration)
@@ -82,6 +85,26 @@ public sealed class AppSettingsService
         _preferences.Theme = ThemeService.Normalise(theme);
         ThemeService.Apply(_preferences.Theme);
         PersistPreferences();
+    }
+
+    /// <summary>Remembers a game the user picked by hand, so it stays in the Game Mode list.</summary>
+    public void AddManualGame(string executablePath)
+    {
+        if (string.IsNullOrWhiteSpace(executablePath)) return;
+        string full;
+        try { full = Path.GetFullPath(executablePath); }
+        catch { return; }
+        if (_preferences.ManualGames.Any(path => string.Equals(path, full, StringComparison.OrdinalIgnoreCase))) return;
+        _preferences.ManualGames.Add(full);
+        PersistPreferences();
+    }
+
+    /// <summary>Drops a hand-added game again, for example when its executable was moved.</summary>
+    public void RemoveManualGame(string executablePath)
+    {
+        if (string.IsNullOrWhiteSpace(executablePath)) return;
+        var removed = _preferences.ManualGames.RemoveAll(path => string.Equals(path, executablePath, StringComparison.OrdinalIgnoreCase));
+        if (removed > 0) PersistPreferences();
     }
 
     private void PersistPreferences()
@@ -160,4 +183,6 @@ public sealed class AppPreferences
     public uint RamHotkeyKey { get; set; } = 0x4D;
     // Optional override for the update manifest URL; empty means the built-in default is used.
     public string UpdateManifestUrl { get; set; } = "";
+    // Games the user added by hand, for installs outside the known game library folders.
+    public List<string> ManualGames { get; set; } = new();
 }

@@ -58,6 +58,7 @@ public static class ChangelogCatalog
         "Clicking a tray number brings the DarkClean window to the front instead of leaving it behind the active window.",
         "The Ctrl+Alt+A shortcut is owned by the application rather than the window, so it works with DarkClean in the tray, and it retries when another program holds the combination.",
         "Game Mode lists games installed in Steam, Epic, GOG, Riot and similar libraries even when they have no visible window.",
+        "Game Mode has an Add game… button for titles installed outside the Steam, Epic and other library folders; the choice is remembered and a game that is not running stays listed so it can be removed.",
         "The DarkClean logo renders again in the About panel.",
         "New A7 Studio accounts block on the About panel, next to the personal accounts."
     };
@@ -69,6 +70,7 @@ public static class ChangelogCatalog
         "الضغط على أرقام شريط النظام بيرجّع نافذة DarkClean للمقدمة بدل ما تفضل ورا النافذة الشغالة.",
         "اختصار Ctrl+Alt+A بقى ملك البرنامج مش النافذة، فبيشتغل وانت في شريط النظام، وبيعيد المحاولة لو برنامج تاني واخد نفس الاختصار.",
         "وضع اللعب بيعرض الألعاب المثبتة في مكتبات Steam وEpic وGOG وRiot وغيرها حتى لو ملهاش نافذة ظاهرة.",
+        "وضع اللعب فيه زر «أضف لعبة…» للألعاب المتثبتة برة مجلدات Steam وEpic وغيرها؛ الاختيار بيتحفظ، واللعبة اللي مش شغالة بتفضل في القائمة عشان تقدر تشيلها.",
         "لوجو DarkClean رجع يظهر في صفحة «عن DarkClean».",
         "قسم جديد لحسابات A7 Studio في صفحة «عن DarkClean» جنب الحسابات الشخصية."
     };

@@ -9,14 +9,26 @@ public sealed class GameModeItemViewModel : ObservableObject
     private bool _isLowerPrioritySelected;
     private bool _isSelectedGame;
 
-    public GameModeItemViewModel(ProcessInfo process)
+    public GameModeItemViewModel(ProcessInfo process, bool isManual = false, bool isAvailable = true)
     {
         Process = process;
+        IsManual = isManual;
+        IsAvailable = isAvailable;
     }
 
     public ProcessInfo Process { get; }
+
+    /// <summary>True when the user added this game by hand instead of it being detected.</summary>
+    public bool IsManual { get; }
+
+    /// <summary>False for a hand-added game that is not running right now.</summary>
+    public bool IsAvailable { get; }
+
     public int ProcessId => Process.ProcessId;
     public string Name => Process.Name;
+    public string DisplayName => IsAvailable
+        ? Name
+        : Name + (LocalizationManager.Instance.IsArabic ? " — مش شغالة" : " — not running");
     public string ExecutablePath => Process.ExecutablePath;
     public string Publisher => Process.Publisher;
     public System.Windows.Media.ImageSource? Icon => Process.ApplicationIcon;

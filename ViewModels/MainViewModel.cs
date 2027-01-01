@@ -39,7 +39,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         History = new HistoryViewModel(history, dialogs);
         Network = new NetworkViewModel(networkMonitor, pingDiagnostics, dialogs);
         Privacy = new PrivacyViewModel(new PrivacyActivityService());
-        GameMode = new GameModeViewModel(new GameModeService(_processService), dialogs);
+        GameMode = new GameModeViewModel(new GameModeService(_processService), dialogs, _appSettings);
         FileRemoval = new FileRemovalViewModel(new SafeFileRemovalService(), dialogs);
         Settings = new SettingsViewModel(_appSettings);
         DiskAnalyzer = new DiskAnalyzerViewModel();
