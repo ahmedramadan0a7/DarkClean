@@ -118,7 +118,7 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ProgressBar Value="{Binding ShareOfParent}" Maximum="100" Width="52" Height="6" Margin="0,0,8,0" />
+                                    <ProgressBar Value="{Binding ShareOfParent, Mode=OneWay}" Maximum="100" Width="52" Height="6" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding ShareText}" FontSize="11" VerticalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
@@ -154,7 +154,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Extension}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                    <ProgressBar Value="{Binding SharePercent}" Maximum="100" Height="5" Margin="0,5,0,0" />
+                                    <ProgressBar Value="{Binding SharePercent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,5,0,0" />
                                 </StackPanel>
                                 <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{DynamicResource AccentBrush}" Margin="12,0,0,0" VerticalAlignment="Center" />
